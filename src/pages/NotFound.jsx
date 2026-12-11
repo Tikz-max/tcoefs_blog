@@ -5,7 +5,7 @@ import SiteFooter from "../components/site/SiteFooter";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
 const NotFound = () => {
-  useDocumentMeta("Page not found");
+  useDocumentMeta("Page not found", undefined, { noindex: true });
   return (
     <div className="min-h-screen bg-paper">
       <SiteHeader />

@@ -74,7 +74,7 @@ const Hero = ({ total, counts, onSearch }) => (
     <Crumbs current />
 
     <h1 className="display fade-up mt-5 max-w-5xl text-[clamp(2.5rem,6vw,5.25rem)] !leading-[0.98] !tracking-[-0.045em]">
-      Evidence and stories for a food-secure Africa
+      News and research on food security in Nigeria
     </h1>
 
     <p className="fade-up mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80 sm:text-[1.125rem]" style={{ "--d": 1 }}>
@@ -154,7 +154,11 @@ const Homepage = () => {
   const tag = (params.get("tag") || "").trim();
   const filtering = !!(topic || query || tag);
 
-  useDocumentMeta(topic ? topic.name : query ? `Search: ${query}` : tag ? tag : null, topic?.blurb);
+  useDocumentMeta(
+    topic ? `${topic.name}: food security in Nigeria` : query ? `Search: ${query}` : tag ? tag : null,
+    topic?.blurb,
+    { path: topic ? `/?topic=${topic.slug}` : "/", noindex: !!(query || tag) },
+  );
 
   useEffect(() => {
     let cancelled = false;

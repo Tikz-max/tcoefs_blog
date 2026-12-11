@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
+  ArrowUpRight,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -11,16 +12,54 @@ import {
   X,
 } from "lucide-react";
 import { CATEGORIES } from "../../lib/content";
-import { navItems, site, socials } from "../../lib/site";
+import { navItems, site, socials, utilityLinks } from "../../lib/site";
+import { LanguageMenu } from "./LanguageMenu";
 import { useAuth } from "../../context/AuthContext";
 import { useAdmin } from "../../context/AdminContext";
 import AuthModal from "../auth/AuthModal";
 import SearchPalette from "./SearchPalette";
 
 /* Header of the main TCoEFS website (components/navbar.tsx), rebuilt for the
-   blog: the same brand, words, search and "Partner with us" pill. Main site
-   sections link to www.tcoefs-unijos.org; "Blog" is this site and is marked
-   as the current section. */
+   blog: the same deep-green top bar (University of Jos, Food security data,
+   Blog, Contact, language, "Partner with us"), then the white bar with the
+   brand, sections and search. Main site sections link to
+   www.tcoefs-unijos.org; "Blog" is this site and is marked as current. */
+
+const utilityCls =
+  "inline-flex items-center gap-1 text-white/85 underline-offset-4 transition-colors hover:text-white hover:underline";
+
+/** The slim deep-green bar above the header, as on the main site. It scrolls away. */
+const UtilityBar = () => (
+  <div className="no-print hidden bg-forest text-[0.8125rem] md:block">
+    <div className="shell flex h-10 items-center justify-end gap-6">
+      {utilityLinks.map((l) =>
+        l.to ? (
+          <Link key={l.label} to={l.to} aria-current={l.current ? "page" : undefined} className={`${utilityCls} font-semibold !text-white`}>
+            {l.label}
+          </Link>
+        ) : (
+          <a
+            key={l.label}
+            href={l.href}
+            className={utilityCls}
+            {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {l.label}
+            {l.external && <ArrowUpRight aria-hidden="true" className="size-3" />}
+          </a>
+        ),
+      )}
+      <span aria-hidden="true" className="h-4 w-px bg-white/25" />
+      <LanguageMenu />
+      <a
+        href={site.partner}
+        className="inline-flex h-7 items-center rounded-full bg-[#0a6b3e] px-3.5 font-semibold text-white transition-colors hover:bg-[#0c7d48]"
+      >
+        Partner with us
+      </a>
+    </div>
+  </div>
+);
 
 const ringBtn =
   "grid size-11 shrink-0 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-150 hover:bg-mist";
@@ -384,6 +423,13 @@ const MobileMenu = ({ open, onClose, onSearch, onSignIn }) => {
           <a href={site.contact} className="flex h-12 items-center justify-center rounded-full bg-forest text-[1rem] font-semibold text-white">
             Contact the Centre
           </a>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+            <LanguageMenu tone="light" />
+            <a href={site.data} className="inline-flex min-h-11 items-center font-semibold text-pine">Food security data</a>
+            <a href={site.university} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-pine">
+              University of Jos <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
+          </div>
           {user ? (
             <div className="flex flex-wrap gap-3">
               {isAdmin && (
@@ -464,6 +510,7 @@ const SiteHeader = () => {
   return (
     <>
       <a href="#main" className="skip-link">Skip to main content</a>
+      <UtilityBar />
 
       <header className="no-print sticky top-0 z-50 border-b border-line bg-paper text-ink">
         <div className="relative">
@@ -485,7 +532,7 @@ const SiteHeader = () => {
               </div>
               <a
                 href={site.partner}
-                className="hidden h-11 items-center whitespace-nowrap rounded-full bg-forest px-5 text-[0.9375rem] font-semibold text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0c1f16] active:translate-y-px sm:inline-flex"
+                className="hidden h-11 items-center whitespace-nowrap rounded-full bg-forest px-5 text-[0.9375rem] font-semibold text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0c1f16] active:translate-y-px sm:inline-flex md:hidden"
               >
                 Partner with us
               </a>

@@ -20,7 +20,19 @@ export const site = {
   partner: main("/partnerships"),
   contact: main("/contact"),
   newsEvents: main("/news/newsletters-events"),
+  data: main("/data"),
+  cookies: main("/cookies"),
+  university: "https://www.unijos.edu.ng",
+  mapUrl: "https://maps.app.goo.gl/TB3bqphYLNCMVNGq8",
 };
+
+/** The slim top bar of the main site: University of Jos, data, blog, contact. */
+export const utilityLinks = [
+  { label: "University of Jos", href: site.university, external: true },
+  { label: "Food security data", href: site.data },
+  { label: "Blog", to: "/", current: true },
+  { label: "Contact", href: site.contact },
+];
 
 export const navItems = [
   {
@@ -56,6 +68,7 @@ export const navItems = [
       { label: "Research areas", href: main("/programmes/research-innovation"), description: "Six themes and the projects under them" },
       { label: "Sheep and goat breeding", href: main("/programmes/sheep-goat-breeding"), description: "Artificial insemination and embryo transfer with USLGE and RSG" },
       { label: "How we do research", href: main("/research-innovation"), description: "From evidence to adoption on the farm" },
+      { label: "Food security data", href: main("/data"), description: "Nigeria's hunger and farming figures beside Africa's and the world's" },
       { label: "Research repository", href: main("/publications"), description: "Papers by our scientists, with abstracts and open-access PDFs" },
     ],
   },

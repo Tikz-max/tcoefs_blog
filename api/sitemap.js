@@ -1,55 +1,33 @@
-import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
+import { SITE_URL, absoluteUrl, articleUrl, escapeHtml, isoDate, listArticles } from "./_lib/seo.js";
 
-const siteUrl = "https://blog.tcoefs-unijos.org";
-const fallbackNews = JSON.parse(
-  readFileSync(new URL("../public/blog-images/news.generated.json", import.meta.url), "utf8"),
-);
-const env = globalThis.process?.env || {};
-const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
-const supabaseAnonKey =
-  env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
-
-const supabase =
-  supabaseUrl && supabaseAnonKey
-    ? createClient(supabaseUrl, supabaseAnonKey)
-    : null;
-
+// Every published story, with its last change date and cover image.
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
 
-  if (!supabase) {
-    res.status(500);
-    return res.end("<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></urlset>");
-  }
+  const stories = await listArticles().catch(() => []);
+  const newest = stories.map((a) => isoDate(a.updated_at || a.published_date || a.date)).filter(Boolean).sort().pop();
 
-  const query = (withStatus) => {
-    let q = supabase.from("articles").select("id, updated_at, published_date");
-    if (withStatus) q = q.neq("status", "draft");
-    return q.order("published_date", { ascending: false });
-  };
-  let { data, error } = await query(true);
-  if (error) ({ data, error } = await query(false));
-
-  if (error) {
-    res.status(500);
-    return res.end("<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></urlset>");
-  }
-
-  const urls = [
-    `${siteUrl}/`,
-    ...(data || []).map((article) => `${siteUrl}/news/${encodeURIComponent(article.id)}`),
-    ...fallbackNews.map((article) => `${siteUrl}/news/${encodeURIComponent(article.id)}`),
-  ];
-
-  const uniqueUrls = [...new Set(urls)];
+  const entry = (loc, lastmod, image, title) =>
+    `  <url>
+    <loc>${escapeHtml(loc)}</loc>${lastmod ? `
+    <lastmod>${lastmod}</lastmod>` : ""}${image ? `
+    <image:image><image:loc>${escapeHtml(image)}</image:loc>${title ? `<image:title>${escapeHtml(title)}</image:title>` : ""}</image:image>` : ""}
+  </url>`;
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${uniqueUrls
-  .map((url) => `  <url><loc>${url}</loc></url>`)
-  .join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${[
+  entry(`${SITE_URL}/`, newest),
+  ...stories.map((a) =>
+    entry(
+      articleUrl(a),
+      isoDate(a.updated_at || a.published_date || a.date),
+      a.card_image_url ? absoluteUrl(a.card_image_url) : "",
+      a.title,
+    ),
+  ),
+].join("\n")}
 </urlset>`;
 
   return res.status(200).end(xml);
