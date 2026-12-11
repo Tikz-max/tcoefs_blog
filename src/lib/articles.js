@@ -1,6 +1,24 @@
 import { supabase, isDemo } from "./supabase";
 import { demoStore } from "./demo";
 import { EDITORIAL_FIELDS, isPublished, normaliseTags } from "./content";
+import centreStories from "../content/centre-stories.json";
+
+// Stories from the main site's events and field notes, shipped with the blog.
+// A story the editorial desk publishes with the same id or title wins.
+const titleKey = (t = "") => String(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const storyTime = (a) => {
+  const v = String(a.published_date || a.date || a.created_at || "");
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(v);
+  const t = m ? Date.UTC(+m[1], +m[2] - 1, +(m[3] || 1)) : new Date(v).getTime();
+  return Number.isNaN(t) ? 0 : t;
+};
+const withCentreStories = (rows) => {
+  const ids = new Set(rows.map((a) => String(a.id)));
+  const titles = new Set(rows.map((a) => titleKey(a.title)));
+  const extra = centreStories.filter((s) => !ids.has(s.id) && !titles.has(titleKey(s.title)));
+  return [...rows, ...extra].sort((a, b) => storyTime(b) - storyTime(a));
+};
+const centreStory = (id) => centreStories.find((s) => s.id === String(id)) || null;
 
 const CORE_FIELDS = [
   "id",
@@ -75,7 +93,7 @@ export const articlesApi = {
       return { data: publishedCache, error: null };
     }
     const { data, error } = await fetchAll();
-    const published = data.filter(isPublished);
+    const published = withCentreStories(data.filter(isPublished));
     if (!error) {
       publishedCache = published;
       publishedAt = Date.now();
@@ -84,12 +102,13 @@ export const articlesApi = {
   },
 
   async get(id) {
-    if (isDemo) return { data: await demoStore.get(id), error: null };
+    if (isDemo) return { data: (await demoStore.get(id)) || centreStory(id), error: null };
     const { data, error } = await supabase
       .from("articles")
       .select("*")
       .eq("id", id)
       .maybeSingle();
+    if (!data && centreStory(id)) return { data: centreStory(id), error: null };
     return { data, error };
   },
 
