@@ -24,8 +24,9 @@ Read the policy note at the bottom of the file so that drafts are also hidden at
 
 ## Design
 
-The visual system is documented in `design-system/tcoefs-blog/MASTER.md` and was generated with the
-`ui-ux-pro-max` skill, which is installed in `.claude/skills/ui-ux-pro-max` for Claude Code.
+The blog mirrors the main TCoEFS website (www.tcoefs-unijos.org): the same fonts, colour tokens, header,
+footer and card styles, with header and footer links pointing to the main site. The mapping and rules are in
+`design-system/tcoefs-blog/MASTER.md`.
 
 ## Structure
 
@@ -33,5 +34,6 @@ The visual system is documented in `design-system/tcoefs-blog/MASTER.md` and was
 - `src/components/site` header, footer, cards, article layout
 - `src/components/admin` editorial desk: overview, story list, editor (Tiptap)
 - `src/lib/content.js` dates, reading time, sanitising and table of contents for story HTML
+- `src/lib/site.js` main-site navigation, contact details and social links used by the header and footer
 - `src/index.css` design tokens, light and dark themes, article typography (`.prose-article`)
 - `api/` serverless functions: story pages with social tags, sitemap, RSS feed (`/rss.xml`), latest-news feed for the main site

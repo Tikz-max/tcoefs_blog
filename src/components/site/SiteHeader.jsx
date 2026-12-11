@@ -1,22 +1,41 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
-  ArrowUpRight,
+  ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
+  Plus,
   Search,
-  Sun,
   User,
   X,
 } from "lucide-react";
-import { CATEGORIES, MAIN_SITE_URL } from "../../lib/content";
+import { CATEGORIES } from "../../lib/content";
+import { navItems, site, socials } from "../../lib/site";
 import { useAuth } from "../../context/AuthContext";
 import { useAdmin } from "../../context/AdminContext";
-import { useTheme } from "../../hooks/useTheme";
 import AuthModal from "../auth/AuthModal";
 import SearchPalette from "./SearchPalette";
+
+/* Header of the main TCoEFS website (components/navbar.tsx), rebuilt for the
+   blog: the same brand, words, search and "Partner with us" pill. Main site
+   sections link to www.tcoefs-unijos.org; "Blog" is this site and is marked
+   as the current section. */
+
+const ringBtn =
+  "grid size-11 shrink-0 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-150 hover:bg-mist";
+
+export const Brand = () => (
+  <a href={site.home} aria-label="TCoEFS, University of Jos: home" className="flex shrink-0 items-center gap-3">
+    <span className="grid size-11 place-items-center rounded-full bg-white p-1 shadow-[0_0_0_1px_rgb(12_31_22_/_0.08)]">
+      <img src="/tcoefs-logo.png" alt="" width="104" height="90" className="h-auto w-full" />
+    </span>
+    <span className="flex flex-col leading-[1.15]">
+      <span className="font-display text-[1.125rem] font-bold tracking-[-0.02em] text-ink">TCoEFS</span>
+      <span className="hidden text-[0.75rem] leading-tight text-stone sm:block">University of Jos</span>
+    </span>
+  </a>
+);
 
 const AccountMenu = ({ onSignIn }) => {
   const { user, signOut } = useAuth();
@@ -40,8 +59,8 @@ const AccountMenu = ({ onSignIn }) => {
 
   if (!user) {
     return (
-      <button onClick={onSignIn} className="icon-btn" aria-label="Sign in">
-        <User size={18} />
+      <button onClick={onSignIn} className={ringBtn} aria-label="Sign in" title="Sign in">
+        <User className="size-[1.125rem]" />
       </button>
     );
   }
@@ -52,23 +71,23 @@ const AccountMenu = ({ onSignIn }) => {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 w-11 items-center justify-center"
+        className="grid size-11 place-items-center rounded-full"
         aria-label="Account menu"
         aria-expanded={open}
       >
-        <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-brand-fill text-[13px] font-bold text-[color:var(--c-on-cta)]">
+        <span className="grid size-10 place-items-center rounded-full bg-forest text-[0.875rem] font-bold text-lime">
           {name.charAt(0).toUpperCase()}
         </span>
       </button>
       {open && (
-        <div className="animate-fade absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-pop)]">
+        <div className="animate-panel absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-[20px] border border-line bg-surface shadow-[var(--shadow-pop)]">
           <div className="border-b border-line px-4 py-3">
-            <p className="truncate text-sm font-bold text-ink">{name}</p>
-            <p className="truncate text-xs text-ink-3">{user.email}</p>
+            <p className="truncate text-[0.9rem] font-semibold text-ink">{name}</p>
+            <p className="truncate text-[0.8rem] text-stone">{user.email}</p>
           </div>
           {isAdmin && (
-            <Link to="/admin" className="flex min-h-[44px] items-center gap-2.5 px-4 text-sm text-ink hover:bg-muted">
-              <LayoutDashboard size={16} className="text-ink-3" />
+            <Link to="/admin" className="flex min-h-11 items-center gap-2.5 px-4 text-[0.9rem] text-ink hover:bg-mist">
+              <LayoutDashboard size={16} className="text-stone" />
               Editorial desk
             </Link>
           )}
@@ -77,9 +96,9 @@ const AccountMenu = ({ onSignIn }) => {
               await signOut();
               setOpen(false);
             }}
-            className="flex min-h-[44px] w-full items-center gap-2.5 px-4 text-left text-sm text-ink hover:bg-muted"
+            className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-[0.9rem] text-ink hover:bg-mist"
           >
-            <LogOut size={16} className="text-ink-3" />
+            <LogOut size={16} className="text-stone" />
             Sign out
           </button>
         </div>
@@ -88,24 +107,344 @@ const AccountMenu = ({ onSignIn }) => {
   );
 };
 
-const SiteHeader = ({ overlay = false }) => {
+/** Child link inside a menu: main-site pages are absolute; the blog is in-app. */
+const ChildLink = ({ child, className, children, onClick }) =>
+  child.to ? (
+    <Link to={child.to} onClick={onClick} aria-current={child.current ? "page" : undefined} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <a href={child.href} className={className}>
+      {children}
+    </a>
+  );
+
+/**
+ * Desktop: plain words on an opaque bar, as on the main site. Hovering a word
+ * draws a line under it; a word with a menu opens a short full-width panel
+ * after a brief intent delay. "Blog" carries the current-page marker.
+ */
+const DesktopNav = () => {
+  const [open, setOpen] = useState(null);
+  const openTimer = useRef(null);
+  const closeTimer = useRef(null);
+  const rootRef = useRef(null);
   const { pathname } = useLocation();
-  const [params] = useSearchParams();
-  const { theme, toggle } = useTheme();
+
+  useEffect(() => setOpen(null), [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(openTimer.current);
+      clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  const clear = () => {
+    clearTimeout(openTimer.current);
+    clearTimeout(closeTimer.current);
+  };
+  const intend = (label) => {
+    clear();
+    if (!label) return setOpen(null);
+    if (open) return setOpen(label);
+    openTimer.current = setTimeout(() => setOpen(label), 150);
+  };
+  const leave = () => {
+    clear();
+    closeTimer.current = setTimeout(() => setOpen(null), 120);
+  };
+
+  const panel = navItems.find((i) => i.label === open && i.children);
+  const word =
+    "relative flex h-9 items-center gap-1 whitespace-nowrap px-2.5 text-[0.9375rem] font-medium transition-colors duration-150 2xl:px-3 " +
+    "before:pointer-events-none before:absolute before:inset-x-2.5 before:-bottom-0.5 before:h-0.5 before:origin-right before:scale-x-0 before:rounded-full before:bg-current before:transition-transform before:duration-150 " +
+    "hover:before:origin-left hover:before:scale-x-100 focus-visible:before:origin-left focus-visible:before:scale-x-100 2xl:before:inset-x-3";
+
+  return (
+    <div
+      ref={rootRef}
+      className="hidden h-full xl:flex"
+      onMouseLeave={leave}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(null)}
+    >
+      <nav aria-label="Primary" className="flex h-full items-center">
+        {navItems.map((item) => {
+          const on = open === item.label;
+          const cls = `${word} ${on ? "text-ink before:origin-left before:scale-x-100" : "text-ink/75 hover:text-ink"}`;
+          if (!item.children) {
+            return (
+              <a key={item.label} href={item.href} className={cls} onMouseEnter={() => intend(null)}>
+                {item.label}
+              </a>
+            );
+          }
+          return (
+            <button
+              key={item.label}
+              type="button"
+              aria-expanded={on}
+              aria-controls="nav-panel"
+              onMouseEnter={() => intend(item.label)}
+              onClick={() => (on ? setOpen(null) : (clear(), setOpen(item.label)))}
+              className={cls}
+            >
+              {item.label}
+              <ChevronDown className={`size-3.5 opacity-60 transition-transform ${on ? "rotate-180" : ""}`} />
+            </button>
+          );
+        })}
+        <Link
+          to="/"
+          onMouseEnter={() => intend(null)}
+          aria-current={pathname === "/" ? "page" : undefined}
+          className={`${word} text-ink`}
+        >
+          Blog
+          <span aria-hidden="true" className="absolute inset-x-2.5 -bottom-0.5 h-0.5 rounded-full bg-pine 2xl:inset-x-3" />
+        </Link>
+      </nav>
+
+      {panel && (
+        <div
+          id="nav-panel"
+          onMouseEnter={clear}
+          className="animate-panel absolute inset-x-0 top-full border-y border-line bg-surface text-ink"
+        >
+          <div className="shell grid grid-cols-12 gap-10 py-8">
+            <div className="col-span-3">
+              <p className="font-display text-[1.375rem] font-medium leading-tight tracking-[-0.02em]">{panel.label}</p>
+              {panel.intro && <p className="mt-2 line-clamp-3 text-[0.9rem] leading-relaxed text-stone">{panel.intro}</p>}
+              <a href={panel.href} className="link-draw mt-4 inline-block pb-0.5 text-[0.9rem] font-semibold text-pine">
+                {panel.label} overview
+              </a>
+            </div>
+            <ul
+              className={`grid content-start gap-x-10 ${panel.feature ? "col-span-6" : "col-span-9"} ${
+                panel.children.length > 3 ? (panel.feature ? "grid-cols-2" : "grid-cols-3") : "grid-cols-1"
+              }`}
+            >
+              {panel.children.map((child) => (
+                <li key={child.label}>
+                  <ChildLink child={child} onClick={() => setOpen(null)} className="group block py-2.5">
+                    <span
+                      className={`flex items-center gap-1 text-[0.95rem] font-semibold transition-colors duration-150 ${
+                        child.current ? "text-pine" : "text-ink group-hover:text-pine"
+                      }`}
+                    >
+                      {child.label}
+                    </span>
+                    {child.description && <span className="mt-0.5 block text-[0.85rem] leading-snug text-stone">{child.description}</span>}
+                  </ChildLink>
+                </li>
+              ))}
+            </ul>
+            {panel.feature && (
+              <a href={panel.feature.href} className="group col-span-3 block">
+                <span className="relative block aspect-[16/9] overflow-hidden rounded-[14px] bg-mist">
+                  <img
+                    src={panel.feature.image}
+                    alt={panel.feature.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.03]"
+                  />
+                </span>
+                <span className="mt-2.5 block text-[0.9rem] font-semibold text-ink transition-colors duration-150 group-hover:text-pine">
+                  {panel.feature.title}
+                </span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Full-screen menu below xl: the main site's sections, then the blog's topics. */
+const MobileMenu = ({ open, onClose, onSearch, onSignIn }) => {
+  const [expanded, setExpanded] = useState(null);
   const { user, signOut } = useAuth();
+  const { isAdmin } = useAdmin();
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const esc = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const row = "flex min-h-14 w-full items-center justify-between text-left font-display text-[1.25rem] font-medium text-ink";
+
+  return (
+    <div
+      className="animate-fade fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-paper xl:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+    >
+      <div className="flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line px-[var(--gutter)]">
+        <p className="font-display text-[1.0625rem] font-semibold text-ink">TCoEFS</p>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className={ringBtn}>
+          <X className="size-5" />
+        </button>
+      </div>
+
+      <nav aria-label="Primary" className="flex-1 px-[var(--gutter)] py-2">
+        <ul className="divide-y divide-line">
+          <li>
+            <a href={site.home} className={row}>Home</a>
+          </li>
+          {navItems.map((item) => (
+            <li key={item.label}>
+              {item.children ? (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={expanded === item.label}
+                    onClick={() => setExpanded((v) => (v === item.label ? null : item.label))}
+                    className={row}
+                  >
+                    {item.label}
+                    <Plus className={`size-5 transition-transform ${expanded === item.label ? "rotate-45" : ""}`} />
+                  </button>
+                  {expanded === item.label && (
+                    <ul className="pb-4">
+                      {item.children.map((child) => (
+                        <li key={child.label}>
+                          <ChildLink
+                            child={child}
+                            onClick={onClose}
+                            className={`flex min-h-11 items-center text-[1rem] ${child.current ? "font-semibold text-pine" : "text-stone"}`}
+                          >
+                            {child.label}
+                          </ChildLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              ) : (
+                <a href={item.href} className={row}>{item.label}</a>
+              )}
+            </li>
+          ))}
+          <li>
+            <Link to="/" onClick={onClose} aria-current="page" className={`${row} !text-pine`}>
+              Blog
+              <span className="rounded-full bg-lime px-2.5 py-0.5 font-sans text-[0.75rem] font-semibold text-ink">You are here</span>
+            </Link>
+            <ul className="flex flex-wrap gap-2 pb-5">
+              {CATEGORIES.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    to={`/?topic=${c.slug}`}
+                    onClick={onClose}
+                    className="inline-flex min-h-11 items-center rounded-full bg-mist px-4 text-[0.95rem] font-medium text-ink"
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+        </ul>
+
+        <div className="mt-4 grid gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onSearch();
+            }}
+            className="flex h-12 items-center gap-2.5 rounded-full border border-ink/15 px-5 text-[1rem] text-stone"
+          >
+            <Search className="size-[1.125rem]" /> Search stories
+          </button>
+          <a href={site.contact} className="flex h-12 items-center justify-center rounded-full bg-forest text-[1rem] font-semibold text-white">
+            Contact the Centre
+          </a>
+          {user ? (
+            <div className="flex flex-wrap gap-3">
+              {isAdmin && (
+                <Link to="/admin" onClick={onClose} className="btn btn-secondary btn-lg flex-1">
+                  <LayoutDashboard size={16} /> Editorial desk
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                  onClose();
+                }}
+                className="btn btn-secondary btn-lg flex-1"
+              >
+                <LogOut size={16} /> Sign out
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSignIn();
+              }}
+              className="btn btn-secondary btn-lg"
+            >
+              <User size={16} /> Sign in to comment
+            </button>
+          )}
+        </div>
+      </nav>
+
+      <div className="mt-6 shrink-0 border-t border-line bg-mist px-[var(--gutter)] py-6 text-[0.9375rem] text-stone">
+        <a href={`mailto:${site.email}`} className="block font-medium text-ink">{site.email}</a>
+        <a href={site.phoneHref} className="mt-1 block">{site.phone}</a>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+          {socials.map((s) => (
+            <li key={s.label}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center underline-offset-4 hover:underline">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+const SiteHeader = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const activeTopic = params.get("topic");
-  const onLatest = pathname === "/" && !activeTopic && !params.get("q");
+  const { pathname, search } = useLocation();
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const openSearch = useCallback(() => setPaletteOpen(true), []);
+  const openSignIn = useCallback(() => setAuthOpen(true), []);
+
+  useEffect(() => setMenuOpen(false), [pathname, search]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -116,174 +455,54 @@ const SiteHeader = ({ overlay = false }) => {
       } else if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         setPaletteOpen(true);
-      } else if (e.key === "Escape") {
-        setMenuOpen(false);
       }
     };
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
     document.addEventListener("keydown", onKey);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
-
-  const topicClass = (active) =>
-    `flex h-10 items-center rounded-full px-4 text-[14.5px] font-medium transition-colors ${
-      active ? "bg-brand-fill text-[color:var(--c-on-cta)]" : "text-ink-2 hover:bg-muted hover:text-ink"
-    }`;
 
   return (
     <>
       <a href="#main" className="skip-link">Skip to main content</a>
 
-      {!overlay && <div className="h-[92px]" aria-hidden="true" />}
-      <header className={`no-print fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4`}>
-        <div
-          className={`glass mx-auto flex h-[60px] max-w-[1180px] items-center justify-between gap-4 rounded-full pl-3 pr-2 transition-shadow duration-500 ${
-            scrolled ? "shadow-[var(--shadow-card)]" : ""
-          }`}
-        >
-          <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-full pr-2" aria-label="TCoEFS Blog home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white p-1.5">
-              <img src="/tcoefs-logo.png" alt="" className="h-full w-auto" />
-            </span>
-            <span className="font-serif text-[19px] font-bold tracking-[-0.03em] text-ink">
-              TCoEFS <span className="font-medium text-ink-3">Blog</span>
-            </span>
-          </Link>
-
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Topics">
-            <Link to="/" className={topicClass(onLatest)} aria-current={onLatest ? "page" : undefined}>
-              Latest
-            </Link>
-            {CATEGORIES.map((c) => {
-              const active = pathname === "/" && activeTopic === c.slug;
-              return (
-                <Link key={c.slug} to={`/?topic=${c.slug}`} className={topicClass(active)} aria-current={active ? "page" : undefined}>
-                  {c.name}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setPaletteOpen(true)}
-              className="hidden h-11 items-center gap-2.5 rounded-full px-4 text-[14px] text-ink-2 transition-colors hover:bg-muted hover:text-ink md:flex"
-              aria-label="Search stories"
-            >
-              <Search size={16} />
-              Search
-              <kbd className="ml-1 hidden rounded-md bg-muted px-1.5 py-0.5 font-sans text-[11px] text-ink-3 xl:inline">Ctrl K</kbd>
-            </button>
-            <button onClick={() => setPaletteOpen(true)} className="icon-btn md:hidden" aria-label="Search stories">
-              <Search size={19} />
-            </button>
-            <button
-              onClick={toggle}
-              className="icon-btn"
-              aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
-            >
-              {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-            <div className="hidden lg:block">
-              <AccountMenu onSignIn={() => setAuthOpen(true)} />
+      <header className="no-print sticky top-0 z-50 border-b border-line bg-paper text-ink">
+        <div className="relative">
+          <div className="shell flex h-[4.5rem] items-center justify-between gap-4 2xl:gap-6">
+            <Brand />
+            <DesktopNav />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className={ringBtn}
+                aria-label="Search stories"
+                title="Search stories (Ctrl K)"
+              >
+                <Search className="size-[1.125rem]" />
+              </button>
+              <div className="hidden sm:block">
+                <AccountMenu onSignIn={openSignIn} />
+              </div>
+              <a
+                href={site.partner}
+                className="hidden h-11 items-center whitespace-nowrap rounded-full bg-forest px-5 text-[0.9375rem] font-semibold text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0c1f16] active:translate-y-px sm:inline-flex"
+              >
+                Partner with us
+              </a>
+              <button type="button" onClick={() => setMenuOpen(true)} className={`${ringBtn} xl:hidden`} aria-label="Open menu" aria-expanded={menuOpen}>
+                <Menu className="size-5" />
+              </button>
             </div>
-            <a
-              href={MAIN_SITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary nudge ml-1 hidden !h-11 sm:inline-flex"
-            >
-              TCoEFS site <ArrowUpRight size={15} />
-            </a>
-            <button onClick={() => setMenuOpen(true)} className="icon-btn lg:hidden" aria-label="Open menu">
-              <Menu size={21} />
-            </button>
           </div>
         </div>
       </header>
 
-      {menuOpen && (
-        <div className="lg:hidden">
-          <div className="animate-fade fixed inset-0 z-50 bg-black/45" onClick={() => setMenuOpen(false)} />
-          <div
-            className="animate-slide-in fixed inset-y-0 right-0 z-50 flex w-[86%] max-w-[360px] flex-col bg-surface shadow-[var(--shadow-pop)]"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-          >
-            <div className="flex h-[68px] items-center justify-between border-b border-line px-5">
-              <span className="font-serif text-2xl font-semibold">Menu</span>
-              <button onClick={() => setMenuOpen(false)} className="icon-btn" aria-label="Close menu">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-5">
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  setPaletteOpen(true);
-                }}
-                className="flex h-12 w-full items-center gap-2.5 rounded-full border border-line-strong px-5 text-[15px] text-ink-3"
-              >
-                <Search size={17} /> Search stories
-              </button>
-              <p className="mt-7 text-[12px] font-bold uppercase tracking-[0.14em] text-ink-3">Topics</p>
-              <nav className="mt-2 flex flex-col">
-                <Link to="/" onClick={() => setMenuOpen(false)} className="border-b border-line py-3.5 font-serif text-[26px] font-bold tracking-[-0.03em] text-ink">
-                  Latest
-                </Link>
-                {CATEGORIES.map((c) => (
-                  <Link
-                    key={c.slug}
-                    to={`/?topic=${c.slug}`}
-                    onClick={() => setMenuOpen(false)}
-                    className="border-b border-line py-3.5 font-serif text-[26px] font-bold tracking-[-0.03em] text-ink"
-                  >
-                    {c.name}
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-6 flex flex-col text-[16px]">
-                <a href={MAIN_SITE_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center gap-1.5 text-ink-2">
-                  Main website <ArrowUpRight size={15} />
-                </a>
-                <a href={`${MAIN_SITE_URL}/contact`} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center gap-1.5 text-ink-2">
-                  Contact the Centre <ArrowUpRight size={15} />
-                </a>
-              </div>
-            </div>
-            <div className="border-t border-line p-5">
-              {user ? (
-                <button
-                  onClick={async () => {
-                    await signOut();
-                    setMenuOpen(false);
-                  }}
-                  className="btn btn-secondary w-full"
-                >
-                  <LogOut size={16} /> Sign out
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setAuthOpen(true);
-                  }}
-                  className="btn btn-primary w-full"
-                >
-                  Sign in
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        onSearch={openSearch}
+        onSignIn={openSignIn}
+      />
       <SearchPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </>

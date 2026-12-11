@@ -56,10 +56,10 @@ const LikeButton = ({ postId, showCount = true }) => {
       <button
         onClick={handleLike}
         disabled={loading}
-        className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors disabled:opacity-60 ${
+        className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[0.9375rem] font-semibold transition-colors disabled:opacity-60 ${
           liked
-            ? "border-brand-fill bg-brand-fill text-white"
-            : "border-line-strong bg-surface text-ink-2 hover:border-ink hover:text-ink"
+            ? "border-forest bg-forest text-lime"
+            : "border-ink/15 bg-surface text-ink hover:border-ink"
         }`}
         aria-pressed={liked}
         aria-label={liked ? "Remove like" : "Like this story"}
@@ -70,7 +70,7 @@ const LikeButton = ({ postId, showCount = true }) => {
       </button>
 
       {showLoginPrompt && (
-        <div role="status" className="animate-fade absolute -top-11 left-0 whitespace-nowrap rounded-md bg-ink px-3 py-2 text-[12.5px] font-medium text-paper shadow-pop">
+        <div role="status" className="animate-fade absolute -top-11 left-0 whitespace-nowrap rounded-full bg-forest px-4 py-2 text-[0.8rem] font-medium text-white shadow-pop">
           Sign in to like stories
         </div>
       )}

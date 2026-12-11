@@ -14,7 +14,7 @@ const BackToTop = () => {
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Back to top"
       tabIndex={show ? 0 : -1}
-      className={`no-print fixed bottom-5 right-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-brand-fill text-[color:var(--c-on-cta)] shadow-[var(--shadow-pop)] transition-all duration-300 hover:bg-brand-fill-hover ${
+      className={`no-print fixed bottom-5 right-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-forest text-lime shadow-[var(--shadow-pop)] transition-all duration-300 hover:bg-leaf ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >

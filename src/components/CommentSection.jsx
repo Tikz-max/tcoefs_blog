@@ -83,9 +83,9 @@ const CommentSection = ({ postId }) => {
   };
 
   return (
-    <section aria-label="Comments" className="border-t-2 border-ink pt-5">
-      <h2 className="font-serif text-[26px] font-semibold tracking-tight">
-        Comments <span className="font-sans text-[15px] font-medium text-ink-3">({comments.length})</span>
+    <section aria-label="Comments" className="border-t border-line pt-8">
+      <h2 className="font-display text-[1.4rem] font-bold tracking-[-0.02em] text-ink">
+        Comments <span className="font-sans text-[0.95rem] font-medium text-stone">({comments.length})</span>
       </h2>
 
       <form onSubmit={handleSubmit} className="mt-5">
@@ -103,7 +103,7 @@ const CommentSection = ({ postId }) => {
           <p role="status" className="text-[13px] text-ink-3">
             {showLoginPrompt ? "Please sign in to comment." : "Be respectful and keep to the topic."}
           </p>
-          <button type="submit" disabled={!user || !newComment.trim() || submitting} className="btn btn-primary btn-sm">
+          <button type="submit" disabled={!user || !newComment.trim() || submitting} className="btn btn-primary">
             {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
             Post comment
           </button>
@@ -121,7 +121,7 @@ const CommentSection = ({ postId }) => {
           <ul className="divide-y divide-line">
             {comments.map((comment) => (
               <li key={comment.id} className="group flex gap-3.5 py-5 first:pt-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest text-[13px] font-semibold text-lime">
                   {getUserInitial(comment.user_name)}
                 </span>
                 <div className="min-w-0 flex-1">

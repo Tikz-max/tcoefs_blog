@@ -1,84 +1,160 @@
 import { Link } from "react-router-dom";
-import { ArrowUp, ArrowUpRight, Rss } from "lucide-react";
-import { CATEGORIES, MAIN_SITE_URL, ORG_NAME } from "../../lib/content";
+import { ArrowUp, Moon, Rss, Sun } from "lucide-react";
+import { CATEGORIES, ORG_NAME } from "../../lib/content";
+import { navItems, site, socials } from "../../lib/site";
+import { useTheme } from "../../hooks/useTheme";
 
-const Heading = ({ children }) => (
-  <p className="eyebrow-mono !text-[11.5px] text-white/50">{children}</p>
-);
+/* Footer of the main TCoEFS website (components/footer.tsx): a call to work
+   together, then the full sitemap built from the main site's navigation, with
+   one extra column for the blog. The newsletter form is left out because the
+   blog has no endpoint for it. */
 
-const SiteFooter = () => (
-  <footer className="no-print relative isolate mt-28 overflow-hidden bg-band text-white grain">
-    <div className="aurora opacity-60" aria-hidden="true"><i /><i /><i /></div>
-    <div className="container-page relative z-10 pt-20 md:pt-28">
-      <div className="grid gap-14 md:grid-cols-12">
-        <div className="md:col-span-6">
-          <p className="max-w-[13ch] font-serif text-[clamp(2.4rem,5vw,4.4rem)] font-bold leading-[0.98] tracking-[-0.045em]">
-            Evidence for a <span className="gradient-text">food-secure</span> Africa.
-          </p>
-          <div className="mt-10 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white p-1.5">
-              <img src="/tcoefs-logo.png" alt="" className="h-full w-auto" />
-            </span>
-            <p className="text-[14px] leading-snug text-white/65">
-              {ORG_NAME}
-              <br />
-              University of Jos, Plateau State, Nigeria
-            </p>
+const linkCls =
+  "inline-flex min-h-11 items-center text-[0.9375rem] text-white/70 transition-colors hover:text-white lg:min-h-0";
+
+const SiteFooter = () => {
+  const { theme, toggle } = useTheme();
+  const columns = navItems.filter((i) => i.children);
+  const singles = navItems.filter((i) => !i.children);
+  const last = columns[columns.length - 1];
+
+  return (
+    <footer className="no-print bg-forest text-white">
+      {/* Work with us */}
+      <div className="border-b border-white/12">
+        <div className="shell grid gap-8 py-14 sm:py-16 lg:grid-cols-12 lg:items-end">
+          <h2 className="display text-[clamp(2rem,4vw,3.5rem)] lg:col-span-7">
+            Fund research, host a student, or build a programme with us.
+          </h2>
+          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+            <a href={site.partner} className="btn btn-lime btn-lg">Partner with the Centre</a>
+            <a href={site.contact} className="btn btn-outline-light btn-lg">Contact us</a>
           </div>
         </div>
+      </div>
 
-        <nav className="md:col-span-3" aria-label="Topics">
-          <Heading>Topics</Heading>
-          <ul className="mt-5 space-y-3">
-            <li>
-              <Link to="/" className="font-serif text-[22px] font-bold tracking-[-0.03em] text-white/90 hover:text-brand-fill">Latest</Link>
-            </li>
-            {CATEGORIES.map((c) => (
-              <li key={c.slug}>
-                <Link to={`/?topic=${c.slug}`} className="font-serif text-[22px] font-bold tracking-[-0.03em] text-white/90 hover:text-brand-fill">
-                  {c.name}
-                </Link>
+      {/* Sitemap */}
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 sm:gap-x-8 lg:grid-cols-3 lg:gap-y-12 xl:grid-cols-[minmax(0,1.7fr)_repeat(5,minmax(0,1fr))]">
+        <div className="col-span-2 lg:col-span-3 xl:col-span-1">
+          <a href={site.home} className="inline-flex items-center gap-3">
+            <span className="grid size-14 shrink-0 place-items-center rounded bg-white p-1.5">
+              <img src="/tcoefs-logo.png" alt="" width="104" height="90" loading="lazy" className="h-auto w-full" />
+            </span>
+            <span className="max-w-[16rem] font-display text-[1.0625rem] font-semibold leading-tight">
+              TETFund Centre of Excellence in Food Security
+            </span>
+          </a>
+          <address className="mt-6 not-italic text-[0.9375rem] leading-relaxed text-white/75">
+            {site.address.map((line) => (
+              <span key={line} className="block">{line}</span>
+            ))}
+            <a href={`mailto:${site.email}`} className="mt-2 flex min-h-11 items-center text-white hover:underline lg:mt-3 lg:block lg:min-h-0">{site.email}</a>
+            <a href={site.phoneHref} className="flex min-h-11 items-center text-white/75 hover:text-white lg:block lg:min-h-0">{site.phone}</a>
+          </address>
+          <ul className="mt-4 flex flex-wrap gap-x-5 lg:mt-6 lg:gap-y-2">
+            {socials.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[0.9375rem] text-white/70 underline-offset-4 hover:text-white hover:underline lg:min-h-0">
+                  {s.label}
+                </a>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
 
-        <nav className="md:col-span-3" aria-label="The Centre">
-          <Heading>The Centre</Heading>
-          <ul className="mt-5 space-y-3 text-[16px]">
+        {columns.map((col) => (
+          <nav key={col.label} aria-label={col.label}>
+            <h3 className="text-[0.9375rem] font-semibold text-white">{col === last ? "News and more" : col.label}</h3>
+            <ul className="mt-2 lg:mt-4 lg:space-y-2.5">
+              {col.children.map((c) => (
+                <li key={c.label}>
+                  {c.to ? (
+                    <Link to={c.to} className={linkCls}>{c.label}</Link>
+                  ) : (
+                    <a href={c.href} className={linkCls}>{c.label}</a>
+                  )}
+                </li>
+              ))}
+              {col === last && (
+                <>
+                  {singles.map((p) => (
+                    <li key={p.label}>
+                      <a href={p.href} className={linkCls}>{p.label}</a>
+                    </li>
+                  ))}
+                  <li>
+                    <a href={site.contact} className={linkCls}>Contact</a>
+                  </li>
+                </>
+              )}
+            </ul>
+          </nav>
+        ))}
+
+        <nav aria-label="Blog">
+          <h3 className="text-[0.9375rem] font-semibold text-white">Blog</h3>
+          <ul className="mt-2 lg:mt-4 lg:space-y-2.5">
             <li>
-              <a href={MAIN_SITE_URL} target="_blank" rel="noopener noreferrer" className="nudge inline-flex min-h-[28px] items-center gap-1.5 text-white/85 hover:text-brand-fill">
-                Main website <ArrowUpRight size={15} />
-              </a>
+              <Link to="/" className={linkCls}>Latest stories</Link>
             </li>
+            {CATEGORIES.map((c) => (
+              <li key={c.slug}>
+                <Link to={`/?topic=${c.slug}`} className={linkCls}>{c.name}</Link>
+              </li>
+            ))}
             <li>
-              <a href={`${MAIN_SITE_URL}/contact`} target="_blank" rel="noopener noreferrer" className="nudge inline-flex min-h-[28px] items-center gap-1.5 text-white/85 hover:text-brand-fill">
-                Contact <ArrowUpRight size={15} />
-              </a>
-            </li>
-            <li>
-              <a href="/rss.xml" className="inline-flex min-h-[28px] items-center gap-1.5 text-white/85 hover:text-brand-fill">
-                RSS feed <Rss size={15} />
+              <a href="/rss.xml" className={`${linkCls} gap-1.5`}>
+                RSS feed <Rss className="size-3.5" />
               </a>
             </li>
           </ul>
         </nav>
       </div>
 
-      <div className="mt-20 flex flex-col gap-4 border-t border-white/12 pt-6 text-[13.5px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} {ORG_NAME}</p>
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="inline-flex min-h-[44px] items-center gap-1.5 self-start text-white/80 hover:text-white sm:self-auto"
-        >
-          <ArrowUp size={14} /> Back to top
-        </button>
+      {/* Funder and host */}
+      <div className="border-t border-white/12">
+        <div className="shell flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <span className="flex items-center gap-4">
+              <span className="text-[0.8125rem] text-white/60">Funded by</span>
+              <span className="rounded bg-white px-3 py-2">
+                <img src="/partners/tetfund.png" alt="Tertiary Education Trust Fund (TETFund)" width="101" height="28" loading="lazy" className="h-7 w-auto" />
+              </span>
+            </span>
+            <span className="flex items-center gap-4">
+              <span className="text-[0.8125rem] text-white/60">Hosted by</span>
+              <span className="rounded bg-white px-3 py-2">
+                <img src="/partners/university-of-jos.png" alt="University of Jos" width="150" height="28" loading="lazy" className="h-7 w-auto" />
+              </span>
+            </span>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <p className="text-[0.8125rem] text-white/55">
+              © {new Date().getFullYear()} {ORG_NAME}, University of Jos.
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggle}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+              >
+                {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+                {theme === "dark" ? "Light theme" : "Dark theme"}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <ArrowUp className="size-3.5" /> Back to top
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-    <p className="wordmark relative z-10 -mb-[0.1em] select-none whitespace-nowrap text-center" aria-hidden="true">
-      TCoEFS
-    </p>
-  </footer>
-);
+    </footer>
+  );
+};
 
 export default SiteFooter;
