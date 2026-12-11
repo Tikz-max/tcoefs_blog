@@ -4,6 +4,7 @@ import { ArrowRight, FileText, PenSquare, Star } from "lucide-react";
 import { articlesApi } from "../../lib/articles";
 import { CATEGORIES, articleDate, categorySlug, isPublished } from "../../lib/content";
 import { useAuth } from "../../context/AuthContext";
+import ImportCentreStories from "./ImportCentreStories";
 
 const Stat = ({ label, value, note }) => (
   <div className="panel p-5">
@@ -23,8 +24,9 @@ const AdminDashboard = () => {
   const { user } = useAuth();
   const [articles, setArticles] = useState(null);
 
+  const load = () => articlesApi.listAll().then(({ data }) => setArticles(data));
   useEffect(() => {
-    articlesApi.listAll().then(({ data }) => setArticles(data));
+    load();
   }, []);
 
   const stats = useMemo(() => {
@@ -56,6 +58,8 @@ const AdminDashboard = () => {
         </div>
         <Link to="/admin/articles/new" className="btn btn-primary"><PenSquare size={16} /> New story</Link>
       </div>
+
+      <ImportCentreStories articles={articles} onDone={load} />
 
       {!articles ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-3">

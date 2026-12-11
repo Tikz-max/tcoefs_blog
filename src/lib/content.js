@@ -77,7 +77,19 @@ export const formatDate = (value, { short = false } = {}) => {
 };
 
 /** Prefer the sortable date, fall back to the stored display string. */
+// A story known only to the month ("October 2026") keeps that wording even
+// when the database stores its date as the first of the month.
+const MONTH_YEAR = /^([A-Za-z]+) (\d{4})$/;
+const monthLabel = (article, { short = false } = {}) => {
+  const m = MONTH_YEAR.exec(String(article?.date || "").trim());
+  if (!m) return "";
+  const d = new Date(`${m[1]} 1, ${m[2]}`);
+  if (!d || Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { month: short ? "short" : "long", year: "numeric" });
+};
+
 export const articleDate = (article, opts) =>
+  monthLabel(article, opts) ||
   formatDate(article?.published_date, opts) ||
   formatDate(article?.date, opts) ||
   article?.date ||

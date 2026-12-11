@@ -104,7 +104,8 @@ export const readableDate = (value) => {
 };
 
 /** The date as written for readers: a month alone stays a month. */
-export const storyDateLabel = (a) => readableDate(a.published_date || a.date);
+export const storyDateLabel = (a) =>
+  /^[A-Za-z]+ \d{4}$/.test(String(a.date || "").trim()) ? String(a.date).trim() : readableDate(a.published_date || a.date);
 
 export const articleUrl = (a) => `${SITE_URL}/news/${encodeURIComponent(a.id)}`;
 
@@ -160,7 +161,9 @@ export async function listArticles() {
   const archive = rows.length ? [] : fallbackNews.map(fromFallback);
   const ids = new Set([...rows, ...archive].map((a) => String(a.id)));
   const titles = new Set([...rows, ...archive].map((a) => titleKey(a.title)));
-  const centre = centreStories.filter((a) => !ids.has(a.id) && !titles.has(titleKey(a.title)));
+  // Built-in stories retire once any of them has been imported into the desk.
+  const imported = rows.some((a) => String(a.id).startsWith("centre-"));
+  const centre = imported ? [] : centreStories.filter((a) => !ids.has(a.id) && !titles.has(titleKey(a.title)));
   const all = [...rows, ...archive, ...centre];
   const time = (a) => new Date(isoDate(a.published_date || a.date || a.created_at) || 0).getTime();
   return all.sort((a, b) => time(b) - time(a));
@@ -173,7 +176,10 @@ export async function getArticle(id) {
     const { data, error } = await supabase.from("articles").select("*").eq("id", id).maybeSingle();
     if (error && !centre) throw error;
     if (data) return data.status === "draft" ? null : data;
-    if (centre) return centre;
+    if (centre) {
+      const { data: imported } = await supabase.from("articles").select("id").like("id", "centre-%").limit(1);
+      return imported?.length ? null : centre;
+    }
   } else {
     const centre = centreStories.find((a) => a.id === String(id));
     if (centre) return centre;

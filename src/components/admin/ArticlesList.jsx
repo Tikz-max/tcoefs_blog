@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { CATEGORIES, articleDate, categorySlug, isPublished } from "../../lib/content";
 import Cover from "../site/Cover";
 import { useToast } from "./Toast";
+import ImportCentreStories from "./ImportCentreStories";
 
 const ArticlesList = () => {
   const toast = useToast();
@@ -85,6 +86,8 @@ const ArticlesList = () => {
         </div>
         <Link to="/admin/articles/new" className="btn btn-primary"><PenSquare size={16} /> New story</Link>
       </div>
+
+      <ImportCentreStories articles={articles} onDone={load} />
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
