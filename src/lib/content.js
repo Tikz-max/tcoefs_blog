@@ -56,9 +56,10 @@ export const isPublished = (article) =>
 const parseDate = (value) => {
   if (!value) return null;
   // Treat plain YYYY-MM-DD as a calendar date, not a UTC instant.
-  const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  // A month alone (YYYY-MM) stands for the first of that month.
+  const plain = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(value));
   const d = plain
-    ? new Date(Number(plain[1]), Number(plain[2]) - 1, Number(plain[3]))
+    ? new Date(Number(plain[1]), Number(plain[2]) - 1, Number(plain[3] || 1))
     : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 };
@@ -67,8 +68,9 @@ const parseDate = (value) => {
 export const formatDate = (value, { short = false } = {}) => {
   const d = parseDate(value);
   if (!d) return "";
+  const monthOnly = /^\d{4}-\d{2}$/.test(String(value));
   return d.toLocaleDateString("en-GB", {
-    day: "numeric",
+    ...(monthOnly ? {} : { day: "numeric" }),
     month: short ? "short" : "long",
     year: "numeric",
   });

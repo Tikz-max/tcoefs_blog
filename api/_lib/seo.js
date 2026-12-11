@@ -33,6 +33,11 @@ const fallbackNews = JSON.parse(
   readFileSync(new URL("../../public/blog-images/news.generated.json", import.meta.url), "utf8"),
 );
 
+// Stories from the main site's events and field notes, shipped with the blog.
+const centreStories = JSON.parse(
+  readFileSync(new URL("../../src/content/centre-stories.json", import.meta.url), "utf8"),
+);
+
 const env = globalThis.process?.env || {};
 const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
 const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
@@ -82,18 +87,24 @@ export const absoluteUrl = (url) => {
   return `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
-/** ISO 8601 date, or undefined when the stored value is not a date. */
+const MONTH_ONLY = /^\d{4}-\d{2}$/;
+
+/** ISO 8601 date, or undefined when the stored value is not a date. A month alone (YYYY-MM) stands for its first day. */
 export const isoDate = (value) => {
   if (!value) return undefined;
-  const d = new Date(value);
+  const d = new Date(MONTH_ONLY.test(String(value)) ? `${value}-01` : value);
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 };
 
 export const readableDate = (value) => {
   const iso = isoDate(value);
   if (!iso) return value ? String(value) : "";
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const monthOnly = MONTH_ONLY.test(String(value));
+  return new Date(iso).toLocaleDateString("en-GB", { ...(monthOnly ? {} : { day: "numeric" }), month: "long", year: "numeric", timeZone: "UTC" });
 };
+
+/** The date as written for readers: a month alone stays a month. */
+export const storyDateLabel = (a) => readableDate(a.published_date || a.date);
 
 export const articleUrl = (a) => `${SITE_URL}/news/${encodeURIComponent(a.id)}`;
 
@@ -125,6 +136,8 @@ const fromFallback = (a) => ({
   card_image_url: fallbackImage(a.image),
 });
 
+const titleKey = (t = "") => String(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
 /** Published stories, newest first: the database, plus bundled ones it lacks. */
 export async function listArticles() {
   let rows = [];
@@ -142,9 +155,13 @@ export async function listArticles() {
     if (error) ({ data, error } = await query(false));
     if (!error && data) rows = data.filter((a) => !a.status || a.status === "published");
   }
-  const seen = new Set(rows.map((a) => String(a.id)));
-  const extra = fallbackNews.filter((a) => !seen.has(String(a.id))).map(fromFallback);
-  const all = [...rows, ...extra];
+  // The bundled archive only stands in when the database gives nothing; its
+  // stories are already in the database under other ids.
+  const archive = rows.length ? [] : fallbackNews.map(fromFallback);
+  const ids = new Set([...rows, ...archive].map((a) => String(a.id)));
+  const titles = new Set([...rows, ...archive].map((a) => titleKey(a.title)));
+  const centre = centreStories.filter((a) => !ids.has(a.id) && !titles.has(titleKey(a.title)));
+  const all = [...rows, ...archive, ...centre];
   const time = (a) => new Date(isoDate(a.published_date || a.date || a.created_at) || 0).getTime();
   return all.sort((a, b) => time(b) - time(a));
 }
@@ -152,9 +169,14 @@ export async function listArticles() {
 /** One story by id or slug; null if missing or a draft. */
 export async function getArticle(id) {
   if (supabase) {
+    const centre = centreStories.find((a) => a.id === String(id));
     const { data, error } = await supabase.from("articles").select("*").eq("id", id).maybeSingle();
-    if (error) throw error;
+    if (error && !centre) throw error;
     if (data) return data.status === "draft" ? null : data;
+    if (centre) return centre;
+  } else {
+    const centre = centreStories.find((a) => a.id === String(id));
+    if (centre) return centre;
   }
   const fb = fallbackNews.find((a) => String(a.id) === String(id) || a.slug === id);
   return fb ? fromFallback(fb) : null;
@@ -281,7 +303,7 @@ export const storyListHtml = (list) =>
   `<ul>${list
     .map(
       (a) =>
-        `<li><article><h3><a href="${articleUrl(a)}">${escapeHtml(a.title)}</a></h3><p><time datetime="${escapeHtml(isoDate(a.published_date || a.date) || "")}">${escapeHtml(readableDate(a.published_date || a.date))}</time> · ${escapeHtml(a.category || "News")}</p><p>${escapeHtml(clip(a.excerpt || a.content || "", 240))}</p></article></li>`,
+        `<li><article><h3><a href="${articleUrl(a)}">${escapeHtml(a.title)}</a></h3><p><time datetime="${escapeHtml(isoDate(a.published_date || a.date) || "")}">${escapeHtml(storyDateLabel(a))}</time> · ${escapeHtml(a.category || "News")}</p><p>${escapeHtml(clip(a.excerpt || a.content || "", 240))}</p></article></li>`,
     )
     .join("")}</ul>`;
 

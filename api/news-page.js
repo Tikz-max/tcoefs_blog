@@ -13,7 +13,7 @@ import {
   organization,
   postingLd,
   prerender,
-  readableDate,
+  storyDateLabel,
   storyListHtml,
   website,
 } from "./_lib/seo.js";
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
 <article>
   <p><a href="${SITE_URL}/">TCoEFS Blog</a> › ${escapeHtml(article.category || "News")}</p>
   <h1>${escapeHtml(article.title)}</h1>
-  <p>${published ? `<time datetime="${published}">${escapeHtml(readableDate(published))}</time>` : ""}${article.author ? ` · By ${escapeHtml(article.author)}${article.author_role ? `, ${escapeHtml(article.author_role)}` : ""}` : " · TETFund Centre of Excellence in Food Security, University of Jos"}${article.read_time ? ` · ${escapeHtml(article.read_time)}` : ""}</p>
+  <p>${published ? `<time datetime="${published}">${escapeHtml(storyDateLabel(article))}</time>` : ""}${article.author ? ` · By ${escapeHtml(article.author)}${article.author_role ? `, ${escapeHtml(article.author_role)}` : ""}` : " · TETFund Centre of Excellence in Food Security, University of Jos"}${article.read_time ? ` · ${escapeHtml(article.read_time)}` : ""}</p>
   ${article.excerpt ? `<p><strong>${escapeHtml(stripTags(article.excerpt))}</strong></p>` : ""}
   ${article.card_image_url ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(article.image_caption || article.title)}" />` : ""}
   ${cleanHtml(article.content || "")}
