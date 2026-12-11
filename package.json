@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "@supabase/supabase-js": "^2.76.1",
     "@tailwindcss/postcss": "^4.1.14",
     "@tiptap/extension-highlight": "^3.34.0",

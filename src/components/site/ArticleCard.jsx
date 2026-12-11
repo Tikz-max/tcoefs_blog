@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import Cover from "./Cover";
-import ContourArt from "./ContourArt";
 import { articleDate, categorySlug } from "../../lib/content";
+
+/* Story cards in the main site's style (components/home/field-notes.tsx):
+   24px radius, hairline border, photo first, pine meta, display headline. */
 
 const dot = {
   news: "bg-cat-news",
@@ -12,20 +14,21 @@ const dot = {
   partnership: "bg-cat-partnership",
 };
 
-/** Small pill with a coloured dot for the topic. */
-export const Kicker = ({ category, className = "", onImage = false }) => (
-  <span
-    className={`inline-flex h-7 items-center gap-2 rounded-full px-3 font-serif text-[12px] font-medium tracking-[0.04em] ${
-      onImage ? "bg-black/45 text-white backdrop-blur-md" : "bg-muted text-ink-2"
-    } ${className}`}
-  >
-    <span className={`h-2 w-2 rounded-full ${dot[categorySlug(category)] || "bg-ink-3"}`} aria-hidden="true" />
-    {category}
-  </span>
-);
+/** Topic label. On photographs it is a lime chip, as on the main site. */
+export const Kicker = ({ category, className = "", onImage = false }) =>
+  onImage ? (
+    <span className={`inline-flex items-center rounded-full bg-lime px-3 py-1 text-[0.8rem] font-semibold text-[#0c1f16] ${className}`}>
+      {category}
+    </span>
+  ) : (
+    <span className={`inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1 text-[0.8rem] font-semibold text-ink ${className}`}>
+      <span className={`size-2 rounded-full ${dot[categorySlug(category)] || "bg-stone"}`} aria-hidden="true" />
+      {category}
+    </span>
+  );
 
 export const Meta = ({ article, className = "", light = false }) => (
-  <p className={`flex flex-wrap items-center gap-x-2 text-[13.5px] ${light ? "text-white/75" : "text-ink-3"} ${className}`}>
+  <p className={`flex flex-wrap items-center gap-x-2 text-[0.85rem] font-medium ${light ? "text-white/75" : "text-pine"} ${className}`}>
     <time dateTime={article.published_date || undefined}>{articleDate(article, { short: true })}</time>
     {article.read_time && (
       <>
@@ -36,102 +39,123 @@ export const Meta = ({ article, className = "", light = false }) => (
   </p>
 );
 
-/** Standard card: photo on top, label, headline, summary. */
-export const ArticleCard = ({ article, showExcerpt = true }) => (
-  <article className="h-full">
-    <Link to={`/news/${article.id}`} className="tile glass-solid lift group flex h-full flex-col rounded-[28px] p-3">
-      <Cover src={article.card_image_url} alt="" ratio="4 / 3" label={article.category} />
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <div>
-          <Kicker category={article.category} />
-        </div>
-        <h3 className="headline mt-4 text-[24px] leading-[1.1]">{article.title}</h3>
+/** Standard card: photo on top, date, headline, optional summary. */
+export const ArticleCard = ({ article, showExcerpt = true, className = "" }) => (
+  <article className={`h-full ${className}`}>
+    <Link to={`/news/${article.id}`} className="card group flex h-full flex-col overflow-hidden">
+      <Cover
+        src={article.card_image_url}
+        alt=""
+        ratio="16 / 9"
+        rounded="rounded-none"
+        label={article.category}
+      />
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-[0.85rem] font-medium text-pine">
+          {article.category}
+          <span aria-hidden="true" className="mx-1.5 opacity-50">·</span>
+          <time dateTime={article.published_date || undefined}>{articleDate(article, { short: true })}</time>
+        </p>
+        <h3 className="mt-1.5 font-display text-[1.25rem] font-bold leading-snug tracking-[-0.02em] text-ink">
+          <span className="link-draw">{article.title}</span>
+        </h3>
         {showExcerpt && article.excerpt && (
-          <p className="mt-3 line-clamp-3 text-[15.5px] leading-[1.55] text-ink-2">{article.excerpt}</p>
+          <p className="mt-2.5 line-clamp-3 text-[0.95rem] leading-relaxed text-stone">{article.excerpt}</p>
         )}
-        <Meta article={article} className="mt-auto pt-5" />
       </div>
     </Link>
   </article>
 );
 
-/** Photo tile with a cinematic overlay (bento grid). */
-const PhotoTile = ({ article, className = "", big = false, eager = false }) => {
+/** Lead story: a large photograph with the headline set over a dark fade. */
+export const ArticleFeature = ({ article, className = "" }) => {
   const [failed, setFailed] = useState(false);
   const has = article.card_image_url && !failed;
   return (
-    <Link
-      to={`/news/${article.id}`}
-      className={`tile bento-tile lift group flex flex-col justify-end ${has ? "" : "glass-solid"} ${className}`}
-    >
-      {has ? (
-        <img
-          src={article.card_image_url}
-          alt=""
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          onError={() => setFailed(true)}
-          className="tile-img"
-        />
-      ) : (
-        <>
-          <div className="absolute inset-0 -z-20" style={{ background: "linear-gradient(135deg,#0f9f6e,#0a5c43 45%,#082016)" }} />
-          <ContourArt className="absolute inset-0 -z-10 h-full w-full text-white/[0.16]" />
-        </>
-      )}
-      <span className="tile-shade" aria-hidden="true" />
-      <span className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 sm:translate-x-2" aria-hidden="true">
-        <ArrowUpRight size={20} />
-      </span>
-      <div className={big ? "p-7 md:p-9" : "p-6"}>
-        <Kicker category={article.category} onImage />
-        <h3
-          className={`headline mt-4 !text-white ${
-            big ? "text-[clamp(28px,3.2vw,46px)] leading-[1.02]" : "line-clamp-4 text-[21px] leading-[1.1] md:text-[22px]"
-          }`}
-        >
-          {article.title}
-        </h3>
-        {big && article.excerpt && (
-          <p className="mt-4 line-clamp-2 max-w-[56ch] text-[17px] leading-[1.5] text-white/80">{article.excerpt}</p>
+    <article className={`h-full ${className}`}>
+      <Link
+        to={`/news/${article.id}`}
+        className="group relative flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-[24px] bg-forest text-white"
+      >
+        {has ? (
+          <img
+            src={article.card_image_url}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="tile-img absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-1/4 -top-1/2 h-[160%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(200,245,106,0.16),transparent)]"
+          />
         )}
-        <Meta article={article} light className="mt-4" />
-      </div>
-    </Link>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" aria-hidden="true" />
+        <div className="relative max-w-2xl p-6 sm:p-8">
+          <Kicker category={article.category} onImage />
+          <h3 className="display mt-4 text-[clamp(1.75rem,3vw,2.6rem)]">{article.title}</h3>
+          {article.excerpt && <p className="mt-3 line-clamp-3 text-[1rem] leading-relaxed text-white/80">{article.excerpt}</p>}
+          <Meta article={article} light className="mt-4" />
+        </div>
+      </Link>
+    </article>
   );
 };
-export const ArticleBentoLead = (props) => <PhotoTile big eager {...props} />;
-export const ArticleBentoPhoto = PhotoTile;
 
-/** Glass text tile for the bento grid: no photo, the words lead. */
-export const ArticleBentoText = ({ article, className = "" }) => (
-  <Link to={`/news/${article.id}`} className={`tile glass lift group flex flex-col overflow-hidden rounded-[28px] p-7 ${className}`}>
-    <div className="flex items-center justify-between">
-      <Kicker category={article.category} />
-      <ArrowUpRight size={20} className="text-ink-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
-    </div>
-    <h3 className="headline mt-5 line-clamp-3 text-[24px] leading-[1.08]">{article.title}</h3>
-    {article.excerpt && <p className="mt-3 line-clamp-2 text-[15px] leading-[1.5] text-ink-2">{article.excerpt}</p>}
-    <Meta article={article} className="mt-auto pt-5" />
+/** Compact row: square thumbnail beside the date and headline. */
+export const ArticleCompact = ({ article }) => (
+  <Link to={`/news/${article.id}`} className="card group flex h-full gap-4 p-4">
+    <Cover
+      src={article.card_image_url}
+      alt=""
+      ratio="1 / 1"
+      rounded="rounded-2xl"
+      className="w-24 shrink-0"
+    />
+    <span className="min-w-0 py-0.5">
+      <span className="block text-[0.8rem] font-medium text-pine">
+        <time dateTime={article.published_date || undefined}>{articleDate(article, { short: true })}</time>
+      </span>
+      <span className="mt-1 line-clamp-3 block font-display text-[1.05rem] font-bold leading-snug tracking-[-0.01em] text-ink">
+        <span className="link-draw">{article.title}</span>
+      </span>
+    </span>
   </Link>
 );
 
 /** Wide card for topic and search results. */
 export const ArticleListItem = ({ article }) => (
   <article>
-    <Link to={`/news/${article.id}`} className="tile glass-solid lift group grid gap-6 rounded-[28px] p-3 sm:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="order-2 flex min-w-0 flex-col px-3 pb-3 sm:order-1 sm:py-4 sm:pl-5">
+    <Link
+      to={`/news/${article.id}`}
+      className="card group grid gap-5 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
+    >
+      <div className="order-2 flex min-w-0 flex-col px-1 pb-1 sm:order-1 sm:px-2 sm:py-2">
         <div>
           <Kicker category={article.category} />
         </div>
-        <h3 className="headline mt-4 text-[28px] leading-[1.06] md:text-[36px]">{article.title}</h3>
-        {article.excerpt && <p className="mt-4 line-clamp-3 max-w-[60ch] text-[16.5px] leading-[1.6] text-ink-2">{article.excerpt}</p>}
-        <div className="mt-auto flex items-center justify-between pt-5">
+        <h3 className="mt-4 font-display text-[1.5rem] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[1.75rem]">
+          <span className="link-draw">{article.title}</span>
+        </h3>
+        {article.excerpt && <p className="mt-3 line-clamp-3 max-w-[60ch] text-[1rem] leading-relaxed text-stone">{article.excerpt}</p>}
+        <div className="mt-auto flex items-center justify-between gap-4 pt-5">
           <Meta article={article} />
-          <ArrowUpRight size={20} className="text-ink-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/15 text-ink transition-colors group-hover:border-forest group-hover:bg-forest group-hover:text-lime" aria-hidden="true">
+            <ArrowUpRight className="size-[1.125rem]" />
+          </span>
         </div>
       </div>
-      <Cover src={article.card_image_url} alt="" label={article.category} ratio="4 / 3" className="order-1 sm:order-2" />
+      <Cover
+        src={article.card_image_url}
+        alt=""
+        label={article.category}
+        ratio="4 / 3"
+        rounded="rounded-[18px]"
+        className="order-1 sm:order-2"
+      />
     </Link>
   </article>
 );

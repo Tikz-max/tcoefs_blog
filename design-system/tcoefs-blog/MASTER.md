@@ -1,55 +1,27 @@
-# TCoEFS Blog design system (master, v4 Aurora Glass with cinematic photography)
+# TCoEFS Blog design system (master, v5: one site with the main website)
 
-Source of truth for the blog's look. Built with the installed `ui-ux-pro-max` skill
-(`.claude/skills/ui-ux-pro-max`) using its `banner-design` workflow: three art directions were shown side by side
-(Aurora Glass, Cinematic Photo, Bold Blocks). The owner chose **Aurora Glass as the base, with Cinematic Photo
-for the lead story and photo rail.**
+The blog is styled as a section of the main TCoEFS website (www.tcoefs-unijos.org, repo `tcoefs_vercel`),
+not as a separate product. When the main site's look changes, change the blog to match.
 
-Earlier versions (green band and cards, then cream paper with serif type) were rejected. Do not return to cream
-backgrounds, serif display type or beige palettes: they read as generic AI output.
-
-| Decision | Skill query | Result used |
+| Area | Source in the main site | Blog file |
 | --- | --- | --- |
-| Look | `bento grid vibrant modern dark glass aurora` (domain `style`) | Aurora UI (luminous gradients, glass) with Bento Box Grid (modular tiles, 28px radii) |
-| Photography | `photography cinematic full bleed immersive minimal` | Lead story and rail as full-bleed photo tiles with dark gradient overlays |
-| Type | `modern geometric bold grotesk tech startup` (domain `typography`) | Space Grotesk 700 headlines, DM Sans text and interface |
+| Tokens, fonts, `.display`, `.eyebrow`, `.shell`, `.lede` | `app/globals.css` | `src/index.css` |
+| Header (brand, nav, search, "Partner with us") | `components/navbar.tsx` | `src/components/site/SiteHeader.jsx` |
+| Footer (call-out, sitemap, socials, funder and host) | `components/footer.tsx` | `src/components/site/SiteFooter.jsx` |
+| Navigation and contact details | `lib/site.ts` | `src/lib/site.js` (absolute URLs to the main site) |
+| Story cards | `components/home/field-notes.tsx` | `src/components/site/ArticleCard.jsx` |
+| Buttons, section headers | `components/site/ui.tsx` | `.btn` classes in `src/index.css` |
+| Inner-page hero | `components/site/page-hero.tsx` | `Band` and `Crumbs` in `src/pages/Homepage.jsx` |
 
-Re-run: `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain style`
+## Rules
 
-## Colour (tokens in `src/index.css`; dark is the default theme)
-
-| Role | Dark | Light |
-| --- | --- | --- |
-| Page | `#03120C` | `#EEF8F2` |
-| Card | `#0A2118` | `#FFFFFF` |
-| Text / secondary / meta | `#EAFFF3` / `#B6D2C3` / `#86A998` | `#062A1A` / `#3A5748` / `#557264` |
-| Accent and call to action (lime) | `#B6F23A`, text on it `#06210F` | same fill, links `#0A7A46` |
-| Glow | emerald `#0F9F6E`, lime `#B6F23A`, cyan `#0891B2` | hero stays dark in both themes |
-
-The editorial desk always uses the light scope (`.theme-light`).
-
-## Typography
-
-- Headlines: Space Grotesk 700, tracking -0.03 to -0.045em, hero `clamp(2.5rem, 6.2vw, 6.1rem)`.
-- Text and interface: DM Sans. Reading text 18.5px (21px was too large for DM Sans), line height 1.78.
-- No serif faces and no italics.
-
-## Components
-
-- Header: floating glass pill, lime active state and lime "TCoEFS site" button, 44px targets.
-- Hero: aurora glow, kinetic word-by-word headline with gradient keyword, glass search, topic chips, floating glass story cards (wide screens).
-- Latest: bento grid. Lead story is a cinematic photo tile spanning two columns and two rows; lime stat tile; glass text tile; photo tiles.
-- More stories: horizontal snap rail of photo tiles. Topics: glass tiles with counts. Closing band and footer reuse the aurora with an outline wordmark.
-- Stories without an image fall back to an emerald gradient tile with contour artwork and the topic name.
-
-## Motion and performance
-
-- Scroll reveals (14px, 420ms), kinetic headline, floating cards, slow aurora drift. All off under `prefers-reduced-motion`.
-- **Never use `filter: blur()` on large animated shapes.** The aurora uses radial gradients animated with transform only. A blur-filter version made page navigation hang and would be slow on low-end phones.
-- Do not add `manualChunks` for react or vendors in `vite.config.js` (breaks the production build).
-- Never place `position: fixed` overlays inside an element whose animation fills forwards.
-- Test every change with `vite build` plus `vite preview`, not only the dev server.
-
-## Promotional assets (skill: `banner-design`)
-
-- `assets/banners/tcoefs-blog/og-default.html` renders `public/og-default.png` (1200 x 630): link-preview image when a story has no image.
+- Type: Space Grotesk Variable (display headings), DM Sans Variable (text), from `@fontsource-variable`.
+- Colour: forest `#0B2A1C`, pine `#0A7A46`, leaf `#075C34`, lime `#C8F56A`, mist `#F3F5F1`, paper `#FFFFFF`,
+  ink `#0C1F16`, stone `#4B5850`, line `#D8DDD6`. Light is the default; an optional dark theme is kept for
+  readers who switch it on in the footer. The editorial desk always uses `.theme-light`.
+- Shape: 24px cards with a hairline border, rounded-full pill buttons, lime chips on photographs and forest bands.
+- Layout: `.shell` (max 84rem, gutter 1.25/2/3rem). Sections alternate paper and mist; forest bands for heroes
+  and the footer.
+- Reading: story body at about 68ch, 17 to 19px DM Sans, line height 1.75, Space Grotesk headings.
+- Header and footer links to the main site use absolute URLs and open in the same tab; "Blog" is the current item.
+- Tap targets at least 44px; no horizontal scroll at 390, 768 and 1440px.

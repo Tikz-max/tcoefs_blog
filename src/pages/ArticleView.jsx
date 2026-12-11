@@ -73,9 +73,9 @@ const ReadingProgress = ({ targetRef }) => {
   }, [targetRef]);
 
   return (
-    <div className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]" aria-hidden="true">
+    <div className="no-print pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]" aria-hidden="true">
       <div
-        className="h-full origin-left bg-brand-fill"
+        className="h-full origin-left bg-pine"
         style={{ transform: `scaleX(${progress})` }}
       />
     </div>
@@ -86,7 +86,7 @@ const ShareBar = ({ article, vertical = false }) => {
   const links = shareLinks(article);
   const [copied, copy] = useCopy();
   const item =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-ink hover:text-ink";
+    "grid size-11 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition-colors hover:border-forest hover:bg-forest hover:text-lime";
   const open = { target: "_blank", rel: "noopener noreferrer" };
 
   return (
@@ -112,7 +112,7 @@ const ShareBar = ({ article, vertical = false }) => {
       </a>
       <button
         onClick={() => copy(articleUrl(article.id))}
-        className={`${item} ${copied ? "!border-brand !text-brand" : ""}`}
+        className={`${item} ${copied ? "!border-forest !bg-forest !text-lime" : ""}`}
         aria-label={copied ? "Link copied" : "Copy link"}
         title={copied ? "Link copied" : "Copy link"}
       >
@@ -156,18 +156,18 @@ const TableOfContents = ({ headings }) => {
 
   return (
     <nav aria-label="In this story" className="no-print">
-      <p className="kicker !text-ink-3">In this story</p>
+      <p className="eyebrow text-pine">In this story</p>
       <ol className="mt-4 border-l border-line">
         {headings.map((h) => (
           <li key={h.id}>
             <a
               href={`#${h.id}`}
-              className={`-ml-px block border-l-2 py-1.5 text-[13.5px] leading-snug transition-colors ${
+              className={`-ml-px block border-l-2 py-1.5 text-[0.875rem] leading-snug transition-colors ${
                 h.level === 3 ? "pl-7" : "pl-4"
               } ${
                 active === h.id
-                  ? "border-brand font-semibold text-ink"
-                  : "border-transparent text-ink-3 hover:text-ink"
+                  ? "border-pine font-semibold text-ink"
+                  : "border-transparent text-stone hover:text-ink"
               }`}
             >
               {h.text}
@@ -183,30 +183,30 @@ const CiteBox = ({ article }) => {
   const text = citation(article);
   const [copied, copy] = useCopy();
   return (
-    <section className="rounded-[6px] border border-line bg-surface p-5 md:p-6" aria-label="Cite this story">
+    <section className="rounded-[20px] bg-mist p-5 md:p-6" aria-label="Cite this story">
       <div className="flex items-center justify-between gap-4">
-        <p className="kicker !text-ink-2 flex items-center gap-2">
-          <Quote size={14} /> Cite this story
+        <p className="flex items-center gap-2 font-display text-[1.125rem] font-bold tracking-[-0.02em] text-ink">
+          <Quote size={16} className="text-pine" /> Cite this story
         </p>
-        <button onClick={() => copy(text)} className="btn btn-ghost btn-sm no-print">
+        <button onClick={() => copy(text)} className="no-print inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-[0.85rem] font-semibold text-ink">
           {copied ? <Check size={15} /> : <Copy size={15} />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <p className="mt-3 break-words text-[14px] leading-[1.6] text-ink-2">{text}</p>
+      <p className="mt-3 break-words text-[0.9rem] leading-relaxed text-ink">{text}</p>
     </section>
   );
 };
 
 const ArticleSkeleton = () => (
-  <div className="container-page pt-12" aria-busy="true" aria-label="Loading story">
-    <div className="mx-auto max-w-[720px]">
+  <div className="shell pt-12" aria-busy="true" aria-label="Loading story">
+    <div className="mx-auto max-w-[68ch]">
       <div className="skeleton h-3 w-28" />
       <div className="skeleton mt-8 h-12 w-full" />
       <div className="skeleton mt-3 h-12 w-4/5" />
       <div className="skeleton mt-8 h-5 w-full" />
       <div className="skeleton mt-2 h-5 w-2/3" />
-      <div className="skeleton mt-10 aspect-[16/9] w-full" />
+      <div className="skeleton mt-10 aspect-[16/9] w-full !rounded-[24px]" />
     </div>
   </div>
 );
@@ -298,16 +298,16 @@ const ArticleView = () => {
     return (
       <div className="min-h-screen bg-paper">
         <SiteHeader />
-        <main id="main" tabIndex={-1} className="container-page py-28 text-center focus:outline-none">
-          <p className="kicker">Page not found</p>
-          <h1 className="headline mt-4 text-4xl md:text-5xl">
+        <main id="main" tabIndex={-1} className="shell py-28 text-center focus:outline-none">
+          <p className="eyebrow text-pine">Page not found</p>
+          <h1 className="display display-lg mt-4 text-ink">
             This story is not available
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-ink-2">
+          <p className="mx-auto mt-4 max-w-md text-stone">
             It may have been moved or unpublished. The latest stories are on the
             front page.
           </p>
-          <Link to="/" className="btn btn-primary mt-8">
+          <Link to="/" className="btn btn-primary btn-lg mt-8">
             <ArrowLeft size={16} /> Back to the blog
           </Link>
         </main>
@@ -321,14 +321,13 @@ const ArticleView = () => {
   const gallery = Array.isArray(article.images) ? article.images.slice(1) : [];
 
   return (
-    <div className="relative isolate min-h-screen overflow-x-clip bg-paper">
-      <div className="aurora -z-10 !h-[760px] opacity-50" aria-hidden="true"><i /><i /><i /></div>
+    <div className="min-h-screen bg-paper">
       <ReadingProgress targetRef={bodyRef} />
       <SiteHeader />
 
-      <main id="main" tabIndex={-1} className="reader container-page pt-8 focus:outline-none md:pt-12">
-        <article className="grid gap-x-10 lg:grid-cols-[52px_minmax(0,720px)_minmax(0,1fr)]">
-          <div className="lg:col-span-3">
+      <main id="main" tabIndex={-1} className="reader focus:outline-none">
+        <article className="shell grid gap-x-10 pt-8 md:pt-12 lg:grid-cols-[2.75rem_minmax(0,68ch)_minmax(0,1fr)] xl:gap-x-14">
+          <div className="lg:col-span-2 lg:col-start-2">
             <ArticleHeader article={article} />
             <div className="mt-5 lg:hidden">
               <ShareBar article={article} />
@@ -336,7 +335,7 @@ const ArticleView = () => {
           </div>
 
           {article.card_image_url && (
-            <div className="mt-10 lg:col-span-3 lg:mt-14">
+            <div className="mt-8 lg:col-span-3 lg:mt-12">
               <ArticleCover article={article} />
             </div>
           )}
@@ -358,7 +357,8 @@ const ArticleView = () => {
                     src={src}
                     alt={`${article.title}, image ${i + 2}`}
                     loading="lazy"
-                    className="aspect-[4/3] w-full rounded-[4px] object-cover"
+                    decoding="async"
+                    className="aspect-[4/3] w-full rounded-[16px] bg-mist object-cover"
                   />
                 ))}
               </div>
@@ -366,9 +366,13 @@ const ArticleView = () => {
 
             {tags.length > 0 && (
               <div className="mt-12 flex flex-wrap items-center gap-2">
-                <span className="kicker mr-1 !text-ink-3">Tags</span>
+                <span className="mr-1 text-[0.95rem] font-semibold text-ink">Tags</span>
                 {tags.map((t) => (
-                  <Link key={t} to={`/?tag=${encodeURIComponent(t)}`} className="chip hover:bg-muted">
+                  <Link
+                    key={t}
+                    to={`/?tag=${encodeURIComponent(t)}`}
+                    className="inline-flex min-h-11 items-center rounded-full bg-mist px-4 text-[0.875rem] font-medium text-ink transition-colors hover:bg-lime hover:text-[#0c1f16]"
+                  >
                     {t}
                   </Link>
                 ))}
@@ -378,7 +382,7 @@ const ArticleView = () => {
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
               <div className="no-print flex items-center gap-3">
                 <LikeButton postId={article.id} />
-                <span className="text-[13.5px] text-ink-3">Found this useful?</span>
+                <span className="text-[0.875rem] text-stone">Found this useful?</span>
               </div>
               <div className="lg:hidden">
                 <ShareBar article={article} />
@@ -396,7 +400,7 @@ const ArticleView = () => {
 
           <aside className="hidden lg:col-start-3 lg:row-start-3 lg:block">
             {showToc && (
-              <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pl-6 pt-12 xl:pl-12">
+              <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pt-12">
                 <TableOfContents headings={prepared.headings} />
               </div>
             )}
@@ -404,38 +408,50 @@ const ArticleView = () => {
         </article>
 
         {(newer || older) && (
-          <Reveal as="nav" aria-label="More from the Centre" className="no-print mt-20 grid gap-4 md:grid-cols-2">
-            {older ? (
-              <Link to={`/news/${older.id}`} className="group rounded-md border border-line bg-surface p-6 transition-shadow hover:shadow-[var(--shadow-card)]">
-                <p className="nudge flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.12em] text-ink-3"><ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" /> Previous story</p>
-                <p className="headline mt-3 line-clamp-2 text-[24px] leading-[1.15]">{older.title}</p>
-              </Link>
-            ) : <span />}
-            {newer && (
-              <Link to={`/news/${newer.id}`} className="group rounded-md border border-line bg-surface p-6 text-left transition-shadow hover:shadow-[var(--shadow-card)] md:text-right">
-                <p className="nudge flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.12em] text-ink-3 md:justify-end">Next story <ArrowRight size={14} /></p>
-                <p className="headline mt-3 line-clamp-2 text-[24px] leading-[1.15]">{newer.title}</p>
-              </Link>
-            )}
-          </Reveal>
+          <div className="shell">
+            <Reveal as="nav" aria-label="More from the Centre" className="no-print mt-16 grid gap-4 md:mt-20 md:grid-cols-2">
+              {older ? (
+                <Link to={`/news/${older.id}`} className="card group p-6 sm:p-7">
+                  <p className="flex items-center gap-2 text-[0.85rem] font-medium text-pine">
+                    <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-1" /> Previous story
+                  </p>
+                  <p className="mt-2 line-clamp-2 font-display text-[1.25rem] font-bold leading-snug tracking-[-0.02em] text-ink">
+                    <span className="link-draw">{older.title}</span>
+                  </p>
+                </Link>
+              ) : <span className="hidden md:block" />}
+              {newer && (
+                <Link to={`/news/${newer.id}`} className="card group p-6 text-left sm:p-7 md:text-right">
+                  <p className="flex items-center gap-2 text-[0.85rem] font-medium text-pine md:justify-end">
+                    Next story <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                  </p>
+                  <p className="mt-2 line-clamp-2 font-display text-[1.25rem] font-bold leading-snug tracking-[-0.02em] text-ink">
+                    <span className="link-draw">{newer.title}</span>
+                  </p>
+                </Link>
+              )}
+            </Reveal>
+          </div>
         )}
 
         {related.length > 0 && (
-          <section className="no-print pt-20 md:pt-24" aria-label="Related stories">
-            <div className="section-rule">
-              <h2 className="font-serif text-[26px] font-semibold tracking-tight md:text-[30px]">
-                Keep reading
-              </h2>
-              <Link to="/" className="text-[13.5px] font-semibold text-brand hover:underline">
-                All stories
-              </Link>
-            </div>
-            <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((a, i) => (
-                <Reveal key={a.id} index={i}>
-                  <ArticleCard article={a} showExcerpt={false} />
-                </Reveal>
-              ))}
+          <section className="no-print mt-16 bg-mist py-14 sm:py-20 md:mt-24" aria-labelledby="keep-reading">
+            <div className="shell">
+              <div className="flex items-end justify-between gap-4">
+                <h2 id="keep-reading" className="display text-[clamp(1.75rem,3vw,2.5rem)] text-ink">
+                  Keep reading
+                </h2>
+                <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-[0.95rem] font-semibold text-pine">
+                  All stories <ArrowRight className="size-4" />
+                </Link>
+              </div>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {related.map((a, i) => (
+                  <Reveal key={a.id} index={i}>
+                    <ArticleCard article={a} showExcerpt={false} />
+                  </Reveal>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -444,7 +460,7 @@ const ArticleView = () => {
       <SiteFooter />
       <BackToTop />
       {anchorCopied && (
-        <div role="status" className="animate-fade-in fixed bottom-20 left-1/2 z-[140] -translate-x-1/2 rounded-md bg-ink px-4 py-2.5 text-[14px] font-bold text-paper shadow-[var(--shadow-pop)]">
+        <div role="status" className="animate-fade-in fixed bottom-20 left-1/2 z-[140] -translate-x-1/2 rounded-full bg-forest px-5 py-2.5 text-[0.875rem] font-semibold text-white shadow-[var(--shadow-pop)]">
           Section link copied
         </div>
       )}
