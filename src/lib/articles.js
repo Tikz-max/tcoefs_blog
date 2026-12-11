@@ -3,8 +3,12 @@ import { demoStore } from "./demo";
 import { EDITORIAL_FIELDS, isPublished, normaliseTags } from "./content";
 import centreStories from "../content/centre-stories.json";
 
-// Stories from the main site's events and field notes, shipped with the blog.
-// A story the editorial desk publishes with the same id or title wins.
+// Stories from the main site's events and field notes, shipped with the blog
+// until an editor imports them into the desk. A story the desk holds with the
+// same id or title wins, and once any of them is in the database the built-in
+// copies retire, so deleting or unpublishing one in the desk takes effect.
+export const CENTRE_PREFIX = "centre-";
+const isCentreId = (id) => String(id).startsWith(CENTRE_PREFIX);
 const titleKey = (t = "") => String(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const storyTime = (a) => {
   const v = String(a.published_date || a.date || a.created_at || "");
@@ -13,12 +17,23 @@ const storyTime = (a) => {
   return Number.isNaN(t) ? 0 : t;
 };
 const withCentreStories = (rows) => {
+  if (rows.some((a) => isCentreId(a.id))) return rows;
   const ids = new Set(rows.map((a) => String(a.id)));
   const titles = new Set(rows.map((a) => titleKey(a.title)));
   const extra = centreStories.filter((s) => !ids.has(s.id) && !titles.has(titleKey(s.title)));
   return [...rows, ...extra].sort((a, b) => storyTime(b) - storyTime(a));
 };
 const centreStory = (id) => centreStories.find((s) => s.id === String(id)) || null;
+
+/** Built-in stories the database does not hold yet, by id or title. */
+export const storiesToImport = (rows = []) => {
+  const ids = new Set(rows.map((a) => String(a.id)));
+  const titles = new Set(rows.map((a) => titleKey(a.title)));
+  return centreStories.filter((s) => !ids.has(s.id) && !titles.has(titleKey(s.title)));
+};
+
+/** True once any built-in story has been imported into the database. */
+export const centreStoriesImported = (rows = []) => rows.some((a) => isCentreId(a.id));
 
 const CORE_FIELDS = [
   "id",
@@ -93,7 +108,7 @@ export const articlesApi = {
       return { data: publishedCache, error: null };
     }
     const { data, error } = await fetchAll();
-    const published = withCentreStories(data.filter(isPublished));
+    const published = withCentreStories(data).filter(isPublished);
     if (!error) {
       publishedCache = published;
       publishedAt = Date.now();
@@ -108,8 +123,38 @@ export const articlesApi = {
       .select("*")
       .eq("id", id)
       .maybeSingle();
-    if (!data && centreStory(id)) return { data: centreStory(id), error: null };
+    if (!data && centreStory(id)) {
+      // Built-in copies only stand in until the stories are imported.
+      const { data: imported } = await supabase
+        .from("articles")
+        .select("id")
+        .like("id", `${CENTRE_PREFIX}%`)
+        .limit(1);
+      if (!imported?.length) return { data: centreStory(id), error: null };
+    }
     return { data, error };
+  },
+
+  /**
+   * Copy the built-in stories into the database so the desk can manage them.
+   * Keeps their ids, so their addresses stay the same. Skips any already there.
+   */
+  async importCentreStories(userId) {
+    const { data: rows, error } = await fetchAll();
+    if (error) return { imported: 0, failed: [], error };
+    const pending = storiesToImport(rows);
+    let imported = 0;
+    const failed = [];
+    for (const story of pending) {
+      // The database stores full dates; a month alone becomes its first day,
+      // while the "date" text ("October 2026") keeps the month as shown.
+      const published_date = /^\d{4}-\d{2}$/.test(story.published_date) ? `${story.published_date}-01` : story.published_date;
+      const { error: err } = await this.create({ ...story, published_date, featured: false }, userId);
+      if (err) failed.push({ title: story.title, message: err.message });
+      else imported += 1;
+    }
+    this.invalidate();
+    return { imported, failed, error: null };
   },
 
   /** Next free id in the existing "news12" sequence. */
