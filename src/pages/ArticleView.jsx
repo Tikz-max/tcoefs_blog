@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Copy, Link2, Mail, Printer, Quote, Share2 } from "lucide-react";
 import SiteHeader from "../components/site/SiteHeader";
 import SiteFooter from "../components/site/SiteFooter";
@@ -21,6 +21,7 @@ import Reveal from "../components/site/Reveal";
 import LikeButton from "../components/LikeButton";
 import CommentSection from "../components/CommentSection";
 import { articlesApi } from "../lib/articles";
+import { findStory, storyPath, withSlugs } from "../lib/slug";
 import {
   articleUrl,
   citation,
@@ -111,7 +112,7 @@ const ShareBar = ({ article, vertical = false }) => {
         <Mail size={17} />
       </a>
       <button
-        onClick={() => copy(articleUrl(article.id))}
+        onClick={() => copy(articleUrl(article))}
         className={`${item} ${copied ? "!border-forest !bg-forest !text-lime" : ""}`}
         aria-label={copied ? "Link copied" : "Copy link"}
         title={copied ? "Link copied" : "Copy link"}
@@ -120,7 +121,7 @@ const ShareBar = ({ article, vertical = false }) => {
       </button>
       {typeof navigator !== "undefined" && navigator.share && (
         <button
-          onClick={() => navigator.share({ title: article.title, url: articleUrl(article.id) }).catch(() => {})}
+          onClick={() => navigator.share({ title: article.title, url: articleUrl(article) }).catch(() => {})}
           className={`${item} lg:hidden`}
           aria-label="Share using your device"
           title="Share"
@@ -213,6 +214,7 @@ const ArticleSkeleton = () => (
 
 const ArticleView = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [article, setArticle] = useState(null);
   const [all, setAll] = useState([]);
   const [state, setState] = useState("loading"); // loading | ready | missing
@@ -225,14 +227,20 @@ const ArticleView = () => {
     setState("loading");
     window.scrollTo({ top: 0 });
     (async () => {
-      const [{ data }, list] = await Promise.all([
-        articlesApi.get(id),
-        articlesApi.listPublished(),
-      ]);
+      // The address is a readable slug; old links use the story's id.
+      const list = await articlesApi.listPublished();
+      let data = findStory(list.data, id);
+      if (!data) {
+        const { data: byId } = await articlesApi.get(id);
+        data = byId ? withSlugs([byId])[0] : null;
+      }
       if (cancelled) return;
       if (!data || !isPublished(data)) {
         setState("missing");
         return;
+      }
+      if (data.slug && id !== data.slug) {
+        navigate(storyPath(data), { replace: true });
       }
       setArticle(data);
       setAll(list.data);
@@ -241,9 +249,9 @@ const ArticleView = () => {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, navigate]);
 
-  useDocumentMeta(article?.title, article?.excerpt);
+  useDocumentMeta(article?.title, article?.excerpt, { path: article ? storyPath(article) : undefined });
 
   const prepared = useMemo(
     () => prepareArticleHtml(article?.content || ""),
@@ -265,7 +273,7 @@ const ArticleView = () => {
       const id = anchor.getAttribute("href").slice(1);
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
       window.history.replaceState(null, "", `#${id}`);
-      navigator.clipboard?.writeText(`${articleUrl(article.id)}#${id}`).then(() => {
+      navigator.clipboard?.writeText(`${articleUrl(article)}#${id}`).then(() => {
         setAnchorCopied(true);
         setTimeout(() => setAnchorCopied(false), 2000);
       }).catch(() => {});
@@ -411,7 +419,7 @@ const ArticleView = () => {
           <div className="shell">
             <Reveal as="nav" aria-label="More from the Centre" className="no-print mt-16 grid gap-4 md:mt-20 md:grid-cols-2">
               {older ? (
-                <Link to={`/news/${older.id}`} className="card group p-6 sm:p-7">
+                <Link to={storyPath(older)} className="card group p-6 sm:p-7">
                   <p className="flex items-center gap-2 text-[0.85rem] font-medium text-pine">
                     <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-1" /> Previous story
                   </p>
@@ -421,7 +429,7 @@ const ArticleView = () => {
                 </Link>
               ) : <span className="hidden md:block" />}
               {newer && (
-                <Link to={`/news/${newer.id}`} className="card group p-6 text-left sm:p-7 md:text-right">
+                <Link to={storyPath(newer)} className="card group p-6 text-left sm:p-7 md:text-right">
                   <p className="flex items-center gap-2 text-[0.85rem] font-medium text-pine md:justify-end">
                     Next story <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
                   </p>

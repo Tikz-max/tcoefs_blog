@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import Cover from "./Cover";
 import { articleDate, categorySlug } from "../../lib/content";
+import { storyPath } from "../../lib/slug";
 
 /* Story cards in the main site's style (components/home/field-notes.tsx):
    24px radius, hairline border, photo first, pine meta, display headline. */
@@ -42,7 +43,7 @@ export const Meta = ({ article, className = "", light = false }) => (
 /** Standard card: photo on top, date, headline, optional summary. */
 export const ArticleCard = ({ article, showExcerpt = true, className = "" }) => (
   <article className={`h-full ${className}`}>
-    <Link to={`/news/${article.id}`} className="card group flex h-full flex-col overflow-hidden">
+    <Link to={storyPath(article)} className="card group flex h-full flex-col overflow-hidden">
       <Cover
         src={article.card_image_url}
         alt=""
@@ -74,7 +75,7 @@ export const ArticleFeature = ({ article, className = "" }) => {
   return (
     <article className={`h-full ${className}`}>
       <Link
-        to={`/news/${article.id}`}
+        to={storyPath(article)}
         className="group relative flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-[24px] bg-forest text-white"
       >
         {has ? (
@@ -107,7 +108,7 @@ export const ArticleFeature = ({ article, className = "" }) => {
 
 /** Compact row: square thumbnail beside the date and headline. */
 export const ArticleCompact = ({ article }) => (
-  <Link to={`/news/${article.id}`} className="card group flex h-full gap-4 p-4">
+  <Link to={storyPath(article)} className="card group flex h-full gap-4 p-4">
     <Cover
       src={article.card_image_url}
       alt=""
@@ -130,7 +131,7 @@ export const ArticleCompact = ({ article }) => (
 export const ArticleListItem = ({ article }) => (
   <article>
     <Link
-      to={`/news/${article.id}`}
+      to={storyPath(article)}
       className="card group grid gap-5 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
     >
       <div className="order-2 flex min-w-0 flex-col px-1 pb-1 sm:order-1 sm:px-2 sm:py-2">

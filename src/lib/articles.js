@@ -2,6 +2,7 @@ import { supabase, isDemo } from "./supabase";
 import { demoStore } from "./demo";
 import { EDITORIAL_FIELDS, isPublished, normaliseTags } from "./content";
 import centreStories from "../content/centre-stories.json";
+import { slugify, withSlugs } from "./slug";
 
 // Stories from the main site's events and field notes, shipped with the blog
 // until an editor imports them into the desk. A story the desk holds with the
@@ -64,10 +65,28 @@ export const hasEditorialFields = () => {
   return capsPromise;
 };
 
+// A stored address (slug) keeps a story's link fixed when its headline is
+// edited. Also an optional migration (002); without it addresses follow the
+// headline.
+let slugPromise = null;
+export const hasSlugField = () => {
+  if (isDemo) return Promise.resolve(true);
+  if (!slugPromise) {
+    slugPromise = supabase
+      .from("articles")
+      .select("slug")
+      .limit(1)
+      .then(({ error }) => !error)
+      .catch(() => false);
+  }
+  return slugPromise;
+};
+
 const toPayload = async (article) => {
   const fields = (await hasEditorialFields())
     ? [...CORE_FIELDS, ...EDITORIAL_FIELDS]
-    : CORE_FIELDS;
+    : [...CORE_FIELDS];
+  if (await hasSlugField()) fields.push("slug");
   const payload = {};
   fields.forEach((key) => {
     if (article[key] !== undefined) payload[key] = article[key];
@@ -108,7 +127,7 @@ export const articlesApi = {
       return { data: publishedCache, error: null };
     }
     const { data, error } = await fetchAll();
-    const published = withCentreStories(data).filter(isPublished);
+    const published = withSlugs(withCentreStories(data).filter(isPublished));
     if (!error) {
       publishedCache = published;
       publishedAt = Date.now();
@@ -149,7 +168,7 @@ export const articlesApi = {
       // The database stores full dates; a month alone becomes its first day,
       // while the "date" text ("October 2026") keeps the month as shown.
       const published_date = /^\d{4}-\d{2}$/.test(story.published_date) ? `${story.published_date}-01` : story.published_date;
-      const { error: err } = await this.create({ ...story, published_date, featured: false }, userId);
+      const { error: err } = await this.create({ ...story, slug: slugify(story.title), published_date, featured: false }, userId);
       if (err) failed.push({ title: story.title, message: err.message });
       else imported += 1;
     }

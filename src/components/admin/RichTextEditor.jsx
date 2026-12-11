@@ -90,7 +90,7 @@ const RichTextEditor = ({ value, onChange, wordCount: onWordCount }) => {
       const html = ed.isEmpty ? "" : ed.getHTML();
       lastEmitted.current = html;
       onChange(html);
-      onWordCount?.(ed.storage.characterCount.words());
+      onWordCount?.(ed.storage.characterCount?.words?.() ?? 0);
     },
   });
 
@@ -99,7 +99,7 @@ const RichTextEditor = ({ value, onChange, wordCount: onWordCount }) => {
     if (!editor || value === lastEmitted.current) return;
     lastEmitted.current = value;
     editor.commands.setContent(value || "", { emitUpdate: false });
-    onWordCount?.(editor.storage.characterCount.words());
+    onWordCount?.(editor.storage.characterCount?.words?.() ?? 0);
   }, [value, editor, onWordCount]);
 
   const state = useEditorState({
@@ -132,7 +132,8 @@ const RichTextEditor = ({ value, onChange, wordCount: onWordCount }) => {
         figureAttrs: ed.isActive("figure") ? ed.getAttributes("figure") : null,
         canUndo: ed.can().undo(),
         canRedo: ed.can().redo(),
-        words: ed.storage.characterCount.words(),
+        // The count is missing for a moment while the editor first mounts.
+        words: ed.storage.characterCount?.words?.() ?? 0,
       };
     },
   });
