@@ -11,7 +11,8 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { articlesApi, hasEditorialFields } from "../../lib/articles";
+import { articlesApi, hasEditorialFields, hasSlugField } from "../../lib/articles";
+import { slugify, withSlugs } from "../../lib/slug";
 import { isDemo } from "../../lib/supabase";
 import {
   CATEGORIES,
@@ -51,6 +52,7 @@ const blank = () => ({
   author: "",
   author_role: "",
   tags: [],
+  slug: "",
 });
 
 const EXCERPT_MAX = 300;
@@ -163,12 +165,14 @@ const ArticleEditor = () => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [editorial, setEditorial] = useState(true);
+  const [slugField, setSlugField] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   const loadedStatus = useRef("draft");
   const titleRef = useRef(null);
 
   useEffect(() => {
     hasEditorialFields().then(setEditorial);
+    hasSlugField().then(setSlugField);
   }, []);
 
   // Load an existing story, or offer to restore an unsaved new one.
@@ -196,7 +200,14 @@ const ArticleEditor = () => {
         return;
       }
       loadedStatus.current = data.status || "published";
-      setForm({ ...blank(), ...data, tags: normaliseTags(data.tags), status: data.status || "published", image_caption: data.image_caption || "" });
+      // A story saved before addresses were stored keeps the address it has now.
+      let slug = data.slug || "";
+      if (!slug) {
+        const { data: list } = await articlesApi.listPublished();
+        slug = list.find((a) => String(a.id) === String(data.id))?.slug || slugify(data.title);
+      }
+      if (cancelled) return;
+      setForm({ ...blank(), ...data, slug, tags: normaliseTags(data.tags), status: data.status || "published", image_caption: data.image_caption || "" });
       setLoading(false);
     })();
     return () => {
@@ -282,6 +293,23 @@ const ArticleEditor = () => {
     };
     // Without the editorial migration there is no draft state: save as live.
     if (!editorial) delete payload.status;
+
+    // The story's web address: typed, or made from the headline. It must be
+    // free; another story already using it would make one of them unreachable.
+    if (slugField) {
+      payload.slug = slugify(form.slug) || slugify(form.title);
+      const { data: all } = await articlesApi.listAll();
+      const others = withSlugs((all || []).filter((a) => !isEdit || String(a.id) !== String(id)));
+      if (others.some((a) => a.slug === payload.slug)) {
+        setErrors((e) => ({ ...e, slug: "Another story already uses this address. Change a word or two." }));
+        setPanelOpen(true);
+        setSaving(false);
+        toast("Another story already uses this web address.", "error");
+        return;
+      }
+    } else {
+      delete payload.slug;
+    }
 
     try {
       let result;
@@ -462,6 +490,28 @@ const ArticleEditor = () => {
                 <label htmlFor="pub" className="field-label">Publication date</label>
                 <input id="pub" type="date" className="field" value={form.published_date || ""} onChange={(e) => set("published_date", e.target.value)} />
                 {err("published_date")}
+              </div>
+              <div>
+                <label htmlFor="slug" className="field-label">Web address</label>
+                <div className="flex items-center gap-1.5">
+                  <span className="shrink-0 text-[13px] text-ink-3">/news/</span>
+                  <input
+                    id="slug"
+                    className="field"
+                    value={slugField ? form.slug || "" : slugify(form.title)}
+                    disabled={!slugField}
+                    onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/\s+/g, "-"))}
+                    onBlur={() => form.slug && set("slug", slugify(form.slug))}
+                    placeholder={slugify(form.title) || "made-from-the-headline"}
+                    spellCheck={false}
+                  />
+                </div>
+                {err("slug")}
+                <p className="field-hint">
+                  {slugField
+                    ? "Made from the headline if left empty. Change it before sharing: once a link is out, changing it breaks it."
+                    : "Made from the headline. After the database update, addresses stay fixed when a headline is edited."}
+                </p>
               </div>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="checkbox" checked={!!form.featured} onChange={(e) => set("featured", e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--color-brand-fill)]" />

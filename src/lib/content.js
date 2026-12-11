@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { storyPath } from "./slug";
 
 export const SITE_URL = "https://blog.tcoefs-unijos.org";
 export const MAIN_SITE_URL = "https://www.tcoefs-unijos.org";
@@ -284,10 +285,11 @@ export const prepareArticleHtml = (html = "") => {
 // Sharing and citation
 // ---------------------------------------------------------------------------
 
-export const articleUrl = (id) => `${SITE_URL}/news/${encodeURIComponent(id)}`;
+/** The story's full web address, using its readable slug. */
+export const articleUrl = (article) => `${SITE_URL}${storyPath(article)}`;
 
 export const shareLinks = (article) => {
-  const url = encodeURIComponent(articleUrl(article.id));
+  const url = encodeURIComponent(articleUrl(article));
   const title = encodeURIComponent(article.title || "");
   return {
     x: `https://twitter.com/intent/tweet?url=${url}&text=${title}`,
@@ -305,7 +307,7 @@ export const citation = (article) => {
   const when = d
     ? `${d.getFullYear()}, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`
     : "n.d.";
-  return `${author} (${when}). ${article.title}. ${ORG_SHORT} Blog, ${ORG_NAME}, University of Jos. ${articleUrl(article.id)}`;
+  return `${author} (${when}). ${article.title}. ${ORG_SHORT} Blog, ${ORG_NAME}, University of Jos. ${articleUrl(article)}`;
 };
 
 /** Rank other posts by shared category and tags, newest first. */

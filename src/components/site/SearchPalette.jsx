@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, CornerDownLeft, Search, X } from "lucide-react";
 import { articlesApi } from "../../lib/articles";
 import { articleDate, normaliseTags, stripHtml } from "../../lib/content";
+import { storyPath } from "../../lib/slug";
 
 const Highlight = ({ text, term }) => {
   if (!term) return text;
@@ -75,7 +76,7 @@ const SearchPalette = ({ open, onClose }) => {
 
   const go = (article) => {
     onClose();
-    navigate(`/news/${article.id}`);
+    navigate(storyPath(article));
   };
   const seeAll = () => {
     onClose();

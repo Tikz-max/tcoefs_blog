@@ -5,6 +5,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
+import { findStory, storyPath, withSlugs } from "../../src/lib/slug.js";
 
 export const SITE_URL = "https://blog.tcoefs-unijos.org";
 export const MAIN_URL = "https://www.tcoefs-unijos.org";
@@ -107,7 +108,8 @@ export const readableDate = (value) => {
 export const storyDateLabel = (a) =>
   /^[A-Za-z]+ \d{4}$/.test(String(a.date || "").trim()) ? String(a.date).trim() : readableDate(a.published_date || a.date);
 
-export const articleUrl = (a) => `${SITE_URL}/news/${encodeURIComponent(a.id)}`;
+/** A story's full address, using its readable slug (see src/lib/slug.js). */
+export const articleUrl = (a) => `${SITE_URL}${storyPath(a)}`;
 
 const tagsOf = (a) =>
   Array.isArray(a.tags)
@@ -166,7 +168,19 @@ export async function listArticles() {
   const centre = imported ? [] : centreStories.filter((a) => !ids.has(a.id) && !titles.has(titleKey(a.title)));
   const all = [...rows, ...archive, ...centre];
   const time = (a) => new Date(isoDate(a.published_date || a.date || a.created_at) || 0).getTime();
-  return all.sort((a, b) => time(b) - time(a));
+  return withSlugs(all.sort((a, b) => time(b) - time(a)));
+}
+
+/**
+ * One story by its readable address or, for old links, its id. Returns the
+ * story with its slug, and the list it came from (for "more stories").
+ */
+export async function findArticle(param) {
+  const list = await listArticles().catch(() => []);
+  const hit = findStory(list, param);
+  if (hit) return { article: hit, list };
+  const byId = await getArticle(param);
+  return { article: byId ? withSlugs([byId])[0] : null, list };
 }
 
 /** One story by id or slug; null if missing or a draft. */

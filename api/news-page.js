@@ -6,10 +6,9 @@ import {
   cleanHtml,
   clip,
   escapeHtml,
-  getArticle,
+  findArticle,
   isoDate,
   ldJson,
-  listArticles,
   organization,
   postingLd,
   prerender,
@@ -36,19 +35,27 @@ export default async function handler(req, res) {
   if (!articleId) return res.status(400).end("Missing story id");
 
   let article;
+  let list = [];
   try {
-    article = await getArticle(articleId);
+    ({ article, list } = await findArticle(articleId));
   } catch {
     return res.status(500).end("Failed to load the story");
   }
   if (!article) return notFound(res);
+
+  // Old links (/news/news13, /news/5) move permanently to the readable address.
+  if (article.slug && articleId !== article.slug) {
+    res.setHeader("Location", `/news/${encodeURIComponent(article.slug)}`);
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    return res.status(301).end();
+  }
 
   const url = articleUrl(article);
   const description = clip(article.excerpt || article.content || "");
   const image = absoluteUrl(article.card_image_url || article.image_url);
   const published = isoDate(article.published_date || article.date || article.created_at);
   const modified = isoDate(article.updated_at) || published;
-  const others = (await listArticles().catch(() => [])).filter((a) => String(a.id) !== String(article.id)).slice(0, 6);
+  const others = list.filter((a) => String(a.id) !== String(article.id)).slice(0, 6);
   const tags = Array.isArray(article.tags) ? article.tags : [];
 
   const graph = {
