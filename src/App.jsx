@@ -3,6 +3,7 @@ import { Outlet, RouterProvider, ScrollRestoration, createBrowserRouter, useLoca
 import { AuthProvider } from "./context/AuthContext";
 import { AdminProvider } from "./context/AdminContext";
 import Homepage from "./pages/Homepage";
+import { Translator } from "./components/site/LanguageMenu";
 
 // Readers never download the editor: admin screens and stories load on demand.
 const ArticleView = lazy(() => import("./pages/ArticleView"));
@@ -22,6 +23,7 @@ const Root = () => {
   const { pathname } = useLocation();
   return (
     <Suspense fallback={<Loading />}>
+      <Translator />
       <div key={pathname} className="page-enter">
         <Outlet />
       </div>

@@ -130,6 +130,7 @@ const SiteFooter = () => {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <p className="text-[0.8125rem] text-white/55">
+              <a href={site.cookies} className="mr-5 hover:text-white hover:underline">Cookie notice</a>
               © {new Date().getFullYear()} {ORG_NAME}, University of Jos.
             </p>
             <div className="flex items-center gap-2">

@@ -1,11 +1,23 @@
-# robots.txt for TCoEFS Blog
-# Allow all search engines to crawl everything
+# robots.txt for the TCoEFS Blog (blog.tcoefs-unijos.org)
+# Stories are open to search engines and to AI assistants and answer engines.
 
 User-agent: *
 Allow: /
+Disallow: /admin
 
-# Sitemap location
+# AI crawlers and answer engines: welcome to read and cite the stories.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /admin
+
 Sitemap: https://blog.tcoefs-unijos.org/sitemap.xml
-
-# Crawl delay (optional, helps with server load)
-Crawl-delay: 1
