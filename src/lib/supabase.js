@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { site } from "./site";
 
 // Supabase configuration
 // Replace these with your actual Supabase project credentials
@@ -78,12 +79,35 @@ export const auth = {
     return supabase.auth.onAuthStateChange(callback);
   },
 
+  // Sign in to the editorial desk with the Centre's shared email and password.
+  async signInWithPassword(email, password) {
+    return supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  },
+
+  // Email a one-time code (first sign-in, or a forgotten password).
+  async sendDeskCode(email) {
+    const clean = email.trim().toLowerCase();
+    return supabase.auth.signInWithOtp({
+      email: clean,
+      // Only the Centre's account may be created from the desk screen.
+      options: { shouldCreateUser: clean === site.deskEmail, emailRedirectTo: `${window.location.origin}/admin` },
+    });
+  },
+
+  // Set a new password for the signed-in account.
+  async updatePassword(password) {
+    return supabase.auth.updateUser({ password, data: { desk_password_set: true } });
+  },
+
   // Check if user is admin
   async isAdmin() {
     const { data, error } = await supabase.auth.getUser();
     if (isDemo) return true;
     if (error || !data.user) return false;
-    return data.user.user_metadata?.role === "admin";
+    const u = data.user;
+    if (u.app_metadata?.role === "admin" || u.user_metadata?.role === "admin") return true;
+    // The Centre's shared account, once its email has been confirmed.
+    return (u.email || "").toLowerCase() === site.deskEmail && !!u.email_confirmed_at;
   },
 };
 

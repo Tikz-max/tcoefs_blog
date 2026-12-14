@@ -60,21 +60,37 @@ export const submissionMailto = (row) => {
   ].filter((l) => l !== null && l !== undefined && l !== false);
   // Email apps cut very long links; the body is trimmed and the writer can attach the rest.
   const body = lines.join("\n").slice(0, 1800);
-  return `mailto:${site.email}?subject=${encodeURIComponent(`Blog submission: ${row.title || ""}`)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${site.deskEmail}?subject=${encodeURIComponent(`Blog submission: ${row.title || ""}`)}&body=${encodeURIComponent(body)}`;
 };
 
 export const submissionsApi = {
-  /** Send a submission. Returns { ok } or { error, unavailable }. */
+  /**
+   * Send a submission: by email to the Centre's inbox (api/submit), and into
+   * the desk's Submissions inbox when that table exists. Returns { ok },
+   * { error } for a problem the writer can fix, or { unavailable } when
+   * neither route works, so the page can offer an email instead.
+   */
   async send(row) {
     if (isDemo) {
       demoInbox.unshift({ ...row, id: crypto.randomUUID(), created_at: new Date().toISOString(), status: "new" });
       return { ok: true };
     }
+    let emailed = false;
+    try {
+      const r = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) });
+      if (r.ok) emailed = true;
+      else if (r.status === 400 || r.status === 429) {
+        const j = await r.json().catch(() => ({}));
+        return { error: { message: j.error || "Please check the form and try again." } };
+      }
+    } catch {
+      /* fall through to the inbox */
+    }
     // Readers cannot read submissions back, so ask for no row in return.
     const { error } = await supabase.from("submissions").insert(row);
-    if (!error) return { ok: true };
+    if (!error || emailed) return { ok: true };
     const missing = /relation .*submissions.* does not exist|could not find the table|schema cache/i.test(error.message || "") || error.code === "42P01" || error.code === "PGRST205";
-    return { error, unavailable: missing };
+    return { error, unavailable: true, tableMissing: missing };
   },
 
   async list() {

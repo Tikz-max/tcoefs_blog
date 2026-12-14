@@ -1,10 +1,11 @@
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useAdmin } from "../../context/AdminContext";
+import DeskLogin from "./DeskLogin";
 
 const AdminRoute = ({ children }) => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdmin();
 
   if (authLoading || adminLoading) {
@@ -18,7 +19,7 @@ const AdminRoute = ({ children }) => {
     );
   }
 
-  if (!user) return <Navigate to="/" replace />;
+  if (!user) return <DeskLogin />;
 
   if (!isAdmin) {
     return (
@@ -27,9 +28,12 @@ const AdminRoute = ({ children }) => {
           <ShieldAlert size={32} className="mx-auto text-ink-3" />
           <h1 className="headline mt-4 text-2xl">Access restricted</h1>
           <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">
-            Your account does not have permission to use the editorial desk.
+            This account cannot use the editorial desk. Sign out, then sign in with the Centre&apos;s desk email.
           </p>
-          <Link to="/" className="btn btn-primary mt-6">Return to the blog</Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <button onClick={() => signOut()} className="btn btn-primary">Sign out</button>
+            <Link to="/" className="btn btn-secondary">Return to the blog</Link>
+          </div>
         </div>
       </div>
     );

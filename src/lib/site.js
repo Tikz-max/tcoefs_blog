@@ -13,6 +13,8 @@ export const site = {
   short: "TCoEFS",
   host: "University of Jos",
   email: "tcoefs@unijos.edu.ng",
+  // The Centre's shared account: the editorial desk login, and where "Write for us" posts go.
+  deskEmail: "info.tcoefs@gmail.com",
   phone: "+234 803 437 7953",
   phoneHref: "tel:+2348034377953",
   address: ["University of Jos, Naraguta Campus", "Plateau State, Nigeria"],
