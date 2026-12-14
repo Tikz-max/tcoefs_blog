@@ -89,6 +89,22 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Editorial desk: shared email and password
+  const signInWithPassword = async (email, password) => {
+    const { error } = await auth.signInWithPassword(email, password);
+    return error ? { success: false, error: error.message } : { success: true };
+  };
+
+  const sendDeskCode = async (email) => {
+    const { error } = await auth.sendDeskCode(email);
+    return error ? { success: false, error: error.message } : { success: true };
+  };
+
+  const updatePassword = async (password) => {
+    const { error } = await auth.updatePassword(password);
+    return error ? { success: false, error: error.message } : { success: true };
+  };
+
   // Sign in with Google
   const signInWithGoogle = async () => {
     try {
@@ -215,6 +231,9 @@ export const AuthProvider = ({ children }) => {
     sendOTP,
     verifyOTP,
     signInWithGoogle,
+    signInWithPassword,
+    sendDeskCode,
+    updatePassword,
     signOut,
     toggleLike,
     addComment,

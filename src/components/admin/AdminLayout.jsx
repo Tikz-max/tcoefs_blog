@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   FileText,
+  KeyRound,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -12,6 +13,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ToastProvider } from "./Toast";
+import ChangePassword from "./ChangePassword";
+import { SET_PASSWORD_FLAG } from "./DeskLogin";
+import { site } from "../../lib/site";
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -23,6 +27,19 @@ const AdminLayout = ({ children }) => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
+
+  // After signing in with an emailed code, ask for the desk password.
+  useEffect(() => {
+    let flagged = false;
+    try {
+      flagged = !!sessionStorage.getItem(SET_PASSWORD_FLAG);
+    } catch {
+      /* ignore */
+    }
+    const centre = (user?.email || "").toLowerCase() === site.deskEmail;
+    if (flagged || (centre && !user?.user_metadata?.desk_password_set)) setPwOpen(true);
+  }, [user]);
 
   const link = ({ isActive }) =>
     `flex items-center gap-3 rounded-md px-3 py-2.5 text-[14.5px] font-medium transition-colors ${
@@ -65,6 +82,9 @@ const AdminLayout = ({ children }) => {
         <p className="truncate text-[13px] font-semibold text-ink">{user?.user_metadata?.full_name || user?.email?.split("@")[0]}</p>
         <p className="truncate text-[12px] text-ink-3">{user?.email}</p>
         <div className="mt-3 flex gap-2">
+          <button onClick={() => setPwOpen(true)} className="btn btn-secondary btn-sm" aria-label="Change the desk password" title="Change the desk password">
+            <KeyRound size={15} />
+          </button>
           <button
             onClick={async () => {
               await signOut();
@@ -102,6 +122,7 @@ const AdminLayout = ({ children }) => {
             <span className="font-serif text-[17px] font-semibold">Editorial desk</span>
           </header>
           <main>{children}</main>
+          <ChangePassword open={pwOpen} onClose={() => setPwOpen(false)} />
         </div>
       </div>
     </ToastProvider>

@@ -65,6 +65,7 @@ const SubmissionForm = () => {
   const [errors, setErrors] = useState({});
   const [state, setState] = useState("idle"); // idle | sending | sent | fallback | error
   const [fallback, setFallback] = useState("");
+  const [problem, setProblem] = useState("");
   const set = (k) => (e) => {
     const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [k]: v }));
@@ -95,13 +96,14 @@ const SubmissionForm = () => {
     if (!validate()) return;
     setState("sending");
     const row = toSubmission(form);
-    const { ok, unavailable } = await submissionsApi.send(row);
+    const { ok, unavailable, error } = await submissionsApi.send(row);
     if (ok) {
       setState("sent");
       setForm(empty);
       return;
     }
     setFallback(submissionMailto(row));
+    setProblem(!unavailable && error?.message ? error.message : "");
     setState(unavailable ? "fallback" : "error");
   };
 
@@ -112,7 +114,7 @@ const SubmissionForm = () => {
         <h3 className="display display-md mt-4 text-ink">Thank you. Your post is with the editors.</h3>
         <p className="mx-auto mt-3 max-w-lg text-[1rem] leading-relaxed text-stone">
           We read every submission and will reply to the email address you gave us. If you have questions meanwhile, write to{" "}
-          <a className="font-semibold text-pine underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.
+          <a className="font-semibold text-pine underline underline-offset-4" href={`mailto:${site.deskEmail}`}>{site.deskEmail}</a>.
         </p>
         <button type="button" onClick={() => setState("idle")} className="btn btn-secondary mt-6">Send another post</button>
       </div>
@@ -196,8 +198,8 @@ const SubmissionForm = () => {
       {(state === "fallback" || state === "error") && (
         <div role="alert" className="rounded-xl border border-gold/40 bg-gold/10 p-4 text-[0.95rem] leading-relaxed text-ink">
           {state === "fallback"
-            ? "Online submissions are not open yet. Please send your post to the editors by email instead: the button below opens your email app with your details filled in. Attach your draft and photos."
-            : "Your post could not be sent just now. Please try again, or send it to the editors by email."}
+            ? "Your post could not be sent from this page just now. Please send it to the editors by email instead: the button below opens your email app with your details filled in. Attach your draft and photos."
+            : problem || "Your post could not be sent just now. Please try again, or send it to the editors by email."}
           <a href={fallback} className="btn btn-primary mt-3 flex w-full sm:inline-flex sm:w-auto">
             <Mail size={16} /> Email it to the editors
           </a>
@@ -206,7 +208,7 @@ const SubmissionForm = () => {
 
       <div className="flex flex-col-reverse gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[0.875rem] text-stone">
-          We use your details only to reply about your post. Questions? <a className="font-semibold text-pine underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>
+          We use your details only to reply about your post. Questions? <a className="font-semibold text-pine underline underline-offset-4" href={`mailto:${site.deskEmail}`}>{site.deskEmail}</a>
         </p>
         <button type="submit" disabled={state === "sending"} className="btn btn-primary btn-lg shrink-0">
           {state === "sending" ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
@@ -315,7 +317,7 @@ const WriteForUs = () => {
               </p>
               <p className="mt-4 text-[1rem] leading-relaxed text-stone">
                 Prefer email? Send your draft and photos to{" "}
-                <a className="font-semibold text-pine underline underline-offset-4" href={`mailto:${site.email}?subject=${encodeURIComponent("Blog submission")}`}>{site.email}</a>.
+                <a className="font-semibold text-pine underline underline-offset-4" href={`mailto:${site.deskEmail}?subject=${encodeURIComponent("Blog submission")}`}>{site.deskEmail}</a>.
               </p>
             </div>
             <div className="lg:col-span-8">

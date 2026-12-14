@@ -26,13 +26,17 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, auth
 as $$
   select
     coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin'
     or exists (
-      select 1 from public.blog_editors e
-      where e.email = lower(coalesce(auth.jwt() ->> 'email', ''))
+      -- Listed editors, once their email address has been confirmed.
+      select 1
+      from auth.users u
+      join public.blog_editors e on e.email = lower(u.email)
+      where u.id = auth.uid()
+        and u.email_confirmed_at is not null
     );
 $$;
 
