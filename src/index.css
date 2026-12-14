@@ -544,7 +544,7 @@
         transform: translateY(-200%);
         transition: transform 160ms ease;
     }
-    .skip-link:focus {
+    .skip-link:focus-visible {
         transform: none;
     }
 
