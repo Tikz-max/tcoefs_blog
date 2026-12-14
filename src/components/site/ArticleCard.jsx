@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import Cover from "./Cover";
+import { responsive } from "../../lib/image";
 import { articleDate, categorySlug } from "../../lib/content";
 import { storyPath } from "../../lib/slug";
 
@@ -70,8 +71,9 @@ export const ArticleCard = ({ article, showExcerpt = true, className = "" }) => 
 
 /** Lead story: a large photograph with the headline set over a dark fade. */
 export const ArticleFeature = ({ article, className = "" }) => {
-  const [failed, setFailed] = useState(false);
-  const has = article.card_image_url && !failed;
+  const [stage, setStage] = useState(0);
+  const has = article.card_image_url && stage < 2;
+  const img = stage === 0 ? responsive(article.card_image_url, 1080) : { src: article.card_image_url };
   return (
     <article className={`h-full ${className}`}>
       <Link
@@ -80,12 +82,14 @@ export const ArticleFeature = ({ article, className = "" }) => {
       >
         {has ? (
           <img
-            src={article.card_image_url}
+            src={img.src}
+            srcSet={img.srcSet}
+            sizes={img.srcSet ? "(min-width: 1024px) 60vw, 100vw" : undefined}
             alt=""
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            onError={() => setFailed(true)}
+            onError={() => setStage((n) => (img.srcSet ? n + 1 : 2))}
             className="tile-img absolute inset-0 h-full w-full object-cover"
           />
         ) : (
@@ -114,6 +118,7 @@ export const ArticleCompact = ({ article }) => (
       alt=""
       ratio="1 / 1"
       rounded="rounded-2xl"
+      sizes="96px"
       className="w-24 shrink-0"
     />
     <span className="min-w-0 py-0.5">

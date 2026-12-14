@@ -67,7 +67,7 @@ const ringBtn =
 export const Brand = () => (
   <a href={site.home} aria-label="TCoEFS, University of Jos: home" className="flex shrink-0 items-center gap-3">
     <span className="grid size-11 place-items-center rounded-full bg-white p-1 shadow-[0_0_0_1px_rgb(12_31_22_/_0.08)]">
-      <img src="/tcoefs-logo.png" alt="" width="104" height="90" className="h-auto w-full" />
+      <img src="/tcoefs-logo-208.webp" alt="" width="104" height="90" className="h-auto w-full" />
     </span>
     <span className="flex flex-col leading-[1.15]">
       <span className="font-display text-[1.125rem] font-bold tracking-[-0.02em] text-ink">TCoEFS</span>

@@ -1,3 +1,4 @@
+import { responsive } from "../lib/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Copy, Link2, Mail, Printer, Quote, Share2 } from "lucide-react";
@@ -362,7 +363,14 @@ const ArticleView = () => {
                 {gallery.map((src, i) => (
                   <img
                     key={src}
-                    src={src}
+                    {...responsive(src, 828)}
+                    sizes="(min-width: 640px) 360px, 100vw"
+                    onError={(e) => {
+                      if (e.currentTarget.src !== src) {
+                        e.currentTarget.removeAttribute("srcset");
+                        e.currentTarget.src = src;
+                      }
+                    }}
                     alt={`${article.title}, image ${i + 2}`}
                     loading="lazy"
                     decoding="async"

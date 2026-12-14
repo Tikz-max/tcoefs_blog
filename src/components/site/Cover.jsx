@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { responsive } from "../../lib/image";
 
 /**
  * Story image at a fixed ratio with rounded corners. When an image is missing
@@ -15,20 +16,25 @@ const Cover = ({
   rounded = "rounded-[20px]",
   label = "",
   imgClass = "",
+  sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
 }) => {
-  const [failed, setFailed] = useState(false);
-  const show = src && !failed;
+  // 0: resized copy, 1: the original (if resizing failed), 2: nothing works
+  const [stage, setStage] = useState(0);
+  const show = src && stage < 2;
+  const img = stage === 0 ? responsive(src) : { src };
 
   return (
     <div className={`relative overflow-hidden bg-forest ${rounded} ${className}`} style={{ aspectRatio: ratio }}>
       {show ? (
         <img
-          src={src}
+          src={img.src}
+          srcSet={img.srcSet}
+          sizes={img.srcSet ? sizes : undefined}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
           decoding="async"
-          onError={() => setFailed(true)}
+          onError={() => setStage((n) => (img.srcSet ? n + 1 : 2))}
           className={`absolute inset-0 h-full w-full object-cover ${zoom ? "tile-img" : ""} ${imgClass}`}
         />
       ) : (
