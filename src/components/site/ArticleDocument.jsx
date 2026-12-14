@@ -80,6 +80,7 @@ export const ArticleCover = ({ article }) =>
         eager
         rounded="rounded-[24px]"
         label={article.category}
+        sizes="(min-width: 1280px) 1200px, 100vw"
         className="!aspect-[3/2] md:!aspect-[2/1]"
       />
       {article.image_caption && (

@@ -38,7 +38,7 @@ const SiteFooter = () => {
         <div className="col-span-2 lg:col-span-3 xl:col-span-1">
           <a href={site.home} className="inline-flex items-center gap-3">
             <span className="grid size-14 shrink-0 place-items-center rounded bg-white p-1.5">
-              <img src="/tcoefs-logo.png" alt="" width="104" height="90" loading="lazy" className="h-auto w-full" />
+              <img src="/tcoefs-logo-208.webp" alt="" width="104" height="90" loading="lazy" className="h-auto w-full" />
             </span>
             <span className="max-w-[16rem] font-display text-[1.0625rem] font-semibold leading-tight">
               TETFund Centre of Excellence in Food Security
