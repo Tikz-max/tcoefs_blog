@@ -19,6 +19,7 @@ export default async function handler(req, res) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[
   entry(`${SITE_URL}/`, newest),
+  entry(`${SITE_URL}/write-for-us`, ""),
   ...stories.map((a) =>
     entry(
       articleUrl(a),

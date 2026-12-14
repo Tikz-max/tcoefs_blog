@@ -407,6 +407,24 @@ const Homepage = () => {
             </div>
           </section>
 
+          {/* Call for posts */}
+          <section aria-labelledby="write" className="bg-forest py-14 text-white sm:py-20">
+            <div className="shell grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-8">
+                <p className="text-[0.95rem] font-medium text-lime">Call for blog posts</p>
+                <h2 id="write" className="display mt-3 text-[clamp(2rem,4.2vw,3.25rem)]">Have something to say about food security in Nigeria?</h2>
+                <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">
+                  Researchers, students, farmers and practitioners: send us your post and the editorial team will help you publish it here.
+                </p>
+              </div>
+              <div className="lg:col-span-4 lg:flex lg:justify-end">
+                <Link to="/write-for-us" className="btn btn-lime btn-lg">
+                  Write for us <ArrowRight className="size-4" />
+                </Link>
+              </div>
+            </div>
+          </section>
+
           {/* Closing */}
           <section aria-label="About the Centre" className={`py-16 sm:py-24 ${more.length > 0 ? "" : "bg-mist"}`}>
             <div className="shell grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-end">

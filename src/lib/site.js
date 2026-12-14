@@ -31,6 +31,7 @@ export const utilityLinks = [
   { label: "University of Jos", href: site.university, external: true },
   { label: "Food security data", href: site.data },
   { label: "Blog", to: "/", current: true },
+  { label: "Write for us", to: "/write-for-us" },
   { label: "Contact", href: site.contact },
 ];
 

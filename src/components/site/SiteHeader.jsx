@@ -405,6 +405,15 @@ const MobileMenu = ({ open, onClose, onSearch, onSignIn }) => {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/write-for-us"
+                  onClick={onClose}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-forest px-4 text-[0.95rem] font-semibold text-white"
+                >
+                  Write for us
+                </Link>
+              </li>
             </ul>
           </li>
         </ul>

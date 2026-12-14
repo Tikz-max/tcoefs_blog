@@ -8,6 +8,8 @@ import { Translator } from "./components/site/LanguageMenu";
 // Readers never download the editor: admin screens and stories load on demand.
 const ArticleView = lazy(() => import("./pages/ArticleView"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const WriteForUs = lazy(() => import("./pages/WriteForUs"));
+const SubmissionsInbox = lazy(() => import("./components/admin/SubmissionsInbox"));
 const AdminShell = lazy(() => import("./components/admin/AdminShell"));
 const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"));
 const ArticlesList = lazy(() => import("./components/admin/ArticlesList"));
@@ -38,6 +40,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Homepage /> },
       { path: "/news/:id", element: <ArticleView /> },
+      { path: "/write-for-us", element: <WriteForUs /> },
       {
         path: "/admin",
         element: <AdminShell />,
@@ -46,6 +49,7 @@ const router = createBrowserRouter([
           { path: "articles", element: <ArticlesList /> },
           { path: "articles/new", element: <ArticleEditor key="new" /> },
           { path: "articles/edit/:id", element: <ArticleEditor /> },
+          { path: "submissions", element: <SubmissionsInbox /> },
         ],
       },
       { path: "*", element: <NotFound /> },

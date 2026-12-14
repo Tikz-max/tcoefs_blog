@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   FileText,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -15,6 +16,7 @@ import { ToastProvider } from "./Toast";
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/admin/articles", label: "Stories", icon: FileText },
+  { to: "/admin/submissions", label: "Submissions", icon: Inbox },
 ];
 
 const AdminLayout = ({ children }) => {
