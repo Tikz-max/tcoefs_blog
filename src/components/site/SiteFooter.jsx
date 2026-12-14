@@ -103,6 +103,9 @@ const SiteFooter = () => {
               </li>
             ))}
             <li>
+              <Link to="/write-for-us" className={linkCls}>Write for us</Link>
+            </li>
+            <li>
               <a href="/rss.xml" className={`${linkCls} gap-1.5`}>
                 RSS feed <Rss className="size-3.5" />
               </a>
