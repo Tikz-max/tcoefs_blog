@@ -1080,3 +1080,40 @@ body {
   background: none !important;
   box-shadow: none !important;
 }
+
+/* Frosted glass for the header bar and its menu sheets, in both themes. Solid
+   where the browser cannot blur, or where someone has asked for less
+   transparency. */
+.glass-bar {
+    background-color: var(--color-paper);
+}
+.glass-sheet {
+    background-color: var(--color-surface);
+    box-shadow:
+        0 0 0 1px var(--color-line),
+        0 30px 60px -24px rgb(12 31 22 / 0.4);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-bar {
+        background-color: color-mix(in srgb, var(--color-paper) 78%, transparent);
+        -webkit-backdrop-filter: blur(18px) saturate(1.6);
+        backdrop-filter: blur(18px) saturate(1.6);
+    }
+    .glass-sheet {
+        background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+        -webkit-backdrop-filter: blur(28px) saturate(1.7);
+        backdrop-filter: blur(28px) saturate(1.7);
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .glass-bar {
+        background-color: var(--color-paper);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .glass-sheet {
+        background-color: var(--color-surface);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
