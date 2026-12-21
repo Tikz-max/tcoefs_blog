@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
+  ArrowRight,
   ArrowUpRight,
   ChevronDown,
   LayoutDashboard,
@@ -68,16 +69,17 @@ export const Brand = () => (
   <a
     href={site.home}
     aria-label="TETFund Centre of Excellence in Food Security (TCoEFS), University of Jos: home"
-    className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3"
+    className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-3.5"
   >
-    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white p-1 shadow-[0_0_0_1px_rgb(12_31_22_/_0.08)]">
+    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white p-1 shadow-[0_0_0_1px_rgb(12_31_22_/_0.1)] sm:size-12">
       <img src="/tcoefs-logo-208.webp" alt="" width="104" height="90" className="h-auto w-full" />
     </span>
+    <span aria-hidden="true" className="hidden h-10 w-px bg-ink/15 sm:block" />
     <span translate="no" className="notranslate flex min-w-0 flex-col">
-      <span className="max-w-[9.75rem] text-balance font-display text-[0.8125rem] font-bold leading-[1.2] tracking-[-0.01em] text-ink sm:max-w-none sm:text-[0.9375rem]">
+      <span className="max-w-[10rem] text-[0.8125rem] font-semibold leading-[1.22] tracking-[-0.005em] text-ink sm:max-w-none sm:text-[0.9375rem]">
         TETFund Centre of Excellence<br className="hidden sm:inline" /> in Food Security (TCoEFS)
       </span>
-      <span className="mt-0.5 hidden text-[0.6875rem] leading-[1.3] text-stone sm:block">University of Jos</span>
+      <span className="mt-1 hidden text-[0.75rem] leading-none text-stone sm:block">University of Jos</span>
     </span>
   </a>
 );
@@ -165,19 +167,27 @@ const ChildLink = ({ child, className, children, onClick }) =>
   );
 
 /**
- * Desktop: plain words on a frosted bar, as on the main site. Hovering a word
- * draws a line under it; a word with a menu opens a frosted sheet that floats
- * just below the bar after a brief intent delay, with the page softly dimmed
- * behind it. "Blog" carries the current-page marker.
+ * Desktop, as on the main site: the section names sit on the bar. A name with
+ * a menu opens a full-width panel attached to the bar after a brief intent
+ * delay: a deep-green column introduces the section, ruled lists hold its
+ * pages and a photograph features one story, with the page dimmed behind. The
+ * open or current section ("Blog") is marked by a bar along the header's
+ * bottom edge.
  */
 const DesktopNav = () => {
-  const [open, setOpen] = useState(null);
+  const [open, setOpenState] = useState(null);
+  // The last section opened stays in the panel while it closes.
+  const [shown, setShown] = useState(null);
+  const setOpen = useCallback((label) => {
+    if (label) setShown(label);
+    setOpenState(label);
+  }, []);
   const openTimer = useRef(null);
   const closeTimer = useRef(null);
   const rootRef = useRef(null);
   const { pathname } = useLocation();
 
-  useEffect(() => setOpen(null), [pathname]);
+  useEffect(() => setOpen(null), [pathname, setOpen]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -186,7 +196,7 @@ const DesktopNav = () => {
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open]);
+  }, [open, setOpen]);
 
   useEffect(
     () => () => {
@@ -211,11 +221,11 @@ const DesktopNav = () => {
     closeTimer.current = setTimeout(() => setOpen(null), 120);
   };
 
-  const panel = navItems.find((i) => i.label === open && i.children);
+  const panel = navItems.find((i) => i.label === shown && i.children);
   const word =
-    "relative flex h-9 items-center gap-1 whitespace-nowrap px-2.5 text-[0.9375rem] font-medium transition-colors duration-150 2xl:px-3 " +
-    "before:pointer-events-none before:absolute before:inset-x-2.5 before:-bottom-0.5 before:h-0.5 before:origin-right before:scale-x-0 before:rounded-full before:bg-current before:transition-transform before:duration-150 " +
-    "hover:before:origin-left hover:before:scale-x-100 focus-visible:before:origin-left focus-visible:before:scale-x-100 2xl:before:inset-x-3";
+    "relative flex h-full items-center gap-1.5 whitespace-nowrap px-2.5 text-[0.9375rem] font-medium transition-colors duration-150 2xl:px-3.5 " +
+    "after:pointer-events-none after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:origin-bottom after:scale-y-0 after:bg-pine after:transition-transform after:duration-200 2xl:after:inset-x-3.5 " +
+    "hover:text-ink focus-visible:text-ink";
 
   return (
     <div
@@ -224,10 +234,10 @@ const DesktopNav = () => {
       onMouseLeave={leave}
       onKeyDown={(e) => e.key === "Escape" && setOpen(null)}
     >
-      <nav aria-label="Primary" className="flex h-full items-center">
+      <nav aria-label="Primary" className="flex h-full items-stretch">
         {navItems.map((item) => {
           const on = open === item.label;
-          const cls = `${word} ${on ? "text-ink before:origin-left before:scale-x-100" : "text-ink/75 hover:text-ink"}`;
+          const cls = `${word} ${on ? "text-ink after:scale-y-100" : "text-ink-2"}`;
           if (!item.children) {
             return (
               <a key={item.label} href={item.href} className={cls} onMouseEnter={() => intend(null)}>
@@ -246,7 +256,7 @@ const DesktopNav = () => {
               className={cls}
             >
               {item.label}
-              <ChevronDown className={`size-3.5 opacity-60 transition-transform ${on ? "rotate-180" : ""}`} />
+              <ChevronDown aria-hidden="true" className={`size-3.5 opacity-55 transition-transform duration-200 ${on ? "rotate-180" : ""}`} />
             </button>
           );
         })}
@@ -254,74 +264,85 @@ const DesktopNav = () => {
           to="/"
           onMouseEnter={() => intend(null)}
           aria-current={pathname === "/" ? "page" : undefined}
-          className={`${word} text-ink`}
+          className={`${word} text-ink ${open ? "" : "after:scale-y-100"}`}
         >
           Blog
-          <span aria-hidden="true" className="absolute inset-x-2.5 -bottom-0.5 h-0.5 rounded-full bg-pine 2xl:inset-x-3" />
         </Link>
       </nav>
 
-      {/* The page behind an open sheet dims a little, so the sheet reads as on top. */}
+      {/* The page behind an open panel is dimmed and softly blurred. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 -z-10 bg-forest/15 transition-opacity duration-200 motion-reduce:transition-none ${panel ? "opacity-100" : "opacity-0"}`}
+        className={`nav-scrim pointer-events-none absolute inset-x-0 top-full -z-10 h-[100dvh] transition-opacity duration-300 motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`}
       />
 
-      {panel && (
-        <div id="nav-panel" onMouseEnter={clear} className="animate-panel absolute inset-x-0 top-full pt-2">
-          <div className="shell">
-            <div className="glass-sheet grid grid-cols-12 gap-2 rounded-[22px] p-2 text-ink">
-              <div className="col-span-3 flex flex-col rounded-[16px] bg-brand-soft p-6">
-                <p className="font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.02em]">{panel.label}</p>
-                {panel.intro && <p className="mt-2 line-clamp-4 text-[0.9rem] leading-relaxed text-stone">{panel.intro}</p>}
-                <a
-                  href={panel.href}
-                  className="mt-auto inline-flex w-fit items-center rounded-full bg-brand-fill px-4 py-2 text-[0.875rem] font-semibold text-[var(--c-on-cta)] transition-colors duration-150 hover:bg-brand-fill-hover"
-                >
-                  {panel.label} overview
-                </a>
-              </div>
-              <ul
-                className={`grid content-start gap-x-2 gap-y-1 px-2 py-3 ${panel.feature ? "col-span-6" : "col-span-9"} ${
-                  panel.children.length > 3 ? (panel.feature ? "grid-cols-2" : "grid-cols-3") : "grid-cols-1"
-                }`}
+      <div
+        id="nav-panel"
+        inert={!open}
+        onMouseEnter={() => open && clear()}
+        className={`nav-panel absolute inset-x-0 top-full overflow-hidden border-b border-line bg-surface text-ink shadow-[0_24px_48px_-24px_rgb(12_31_22_/_0.45)] ${open ? "is-open" : ""}`}
+      >
+        {panel && (
+          <div key={panel.label} className="nav-panel-inner shell grid grid-cols-12">
+            <div className="nav-col relative col-span-3 py-10 pr-10 text-white before:absolute before:inset-y-0 before:right-full before:w-[100vw]">
+              <p className="font-display text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.02em]">{panel.label}</p>
+              {panel.intro && <p className="mt-4 text-[0.9375rem] leading-relaxed text-white/75">{panel.intro}</p>}
+              <a
+                href={panel.href}
+                className="group/ov mt-8 inline-flex items-center gap-2 border-b border-lime/60 pb-1 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:border-lime"
               >
-                {panel.children.map((child) => (
-                  <li key={child.label}>
-                    <ChildLink
-                      child={child}
-                      onClick={() => setOpen(null)}
-                      className={`group block rounded-[14px] px-4 py-3 transition-colors duration-150 hover:bg-ink/[0.05] focus-visible:bg-ink/[0.05] ${child.current ? "bg-ink/[0.05]" : ""}`}
+                {panel.label} overview
+                <ArrowRight aria-hidden="true" className="size-4 text-lime transition-transform duration-200 group-hover/ov:translate-x-1 motion-reduce:transition-none" />
+              </a>
+            </div>
+
+            <ul
+              className={`grid content-start gap-x-10 py-8 pl-10 ${panel.feature ? "col-span-6 pr-10" : "col-span-9"} ${
+                panel.children.length > 3 ? (panel.feature ? "grid-cols-2" : "grid-cols-3") : "grid-cols-1"
+              }`}
+            >
+              {panel.children.map((child) => (
+                <li key={child.label}>
+                  <ChildLink child={child} onClick={() => setOpen(null)} className="group block border-t border-line py-4">
+                    <span
+                      className={`flex items-center justify-between gap-3 text-[0.9375rem] font-semibold transition-colors duration-150 ${
+                        child.current ? "text-pine" : "text-ink group-hover:text-pine"
+                      }`}
                     >
-                      <span
-                        className={`flex items-center gap-1 text-[0.95rem] font-semibold transition-colors duration-150 ${
-                          child.current ? "text-pine" : "text-ink group-hover:text-pine"
-                        }`}
-                      >
-                        {child.label}
-                      </span>
-                      {child.description && <span className="mt-0.5 block text-[0.85rem] leading-snug text-stone">{child.description}</span>}
-                    </ChildLink>
-                  </li>
-                ))}
-              </ul>
-              {panel.feature && (
-                <a href={panel.feature.href} className="group relative col-span-3 block min-h-[15rem] overflow-hidden rounded-[16px] bg-mist">
+                      {child.label}
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 -translate-x-1 text-pine opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                      />
+                    </span>
+                    {child.description && <span className="mt-1 block text-[0.84375rem] leading-snug text-stone">{child.description}</span>}
+                  </ChildLink>
+                </li>
+              ))}
+            </ul>
+
+            {panel.feature && (
+              <a href={panel.feature.href} className="group col-span-3 block border-l border-line py-8 pl-10">
+                <span className="relative block aspect-[4/3] overflow-hidden bg-mist">
                   <img
                     src={panel.feature.image}
                     alt={panel.feature.alt}
-                    loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04] motion-reduce:transition-none"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[700ms] group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
-                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0c1f16]/80 via-[#0c1f16]/20 to-transparent" />
-                  <span className="absolute inset-x-0 bottom-0 p-4 text-[0.95rem] font-semibold leading-snug text-white">{panel.feature.title}</span>
-                </a>
-              )}
-            </div>
+                </span>
+                <span className="mt-4 block font-display text-[1rem] font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-pine">
+                  {panel.feature.title}
+                </span>
+                <span className="mt-2 inline-flex items-center gap-1.5 text-[0.84375rem] font-semibold text-pine">
+                  Read more
+                  <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
+                </span>
+              </a>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
@@ -544,13 +565,13 @@ const SiteHeader = () => {
       <UtilityBar />
 
       <header className="no-print sticky top-0 z-50 text-ink">
-        {/* The frosted bar is its own layer, so the menu sheet below can blur the page too. */}
+        {/* The bar is its own layer, so the page can show through it softly once scrolled. */}
         <div
           aria-hidden="true"
-          className={`glass-bar absolute inset-0 border-b transition-[box-shadow,border-color] duration-200 ${scrolled ? "border-line-strong shadow-[0_10px_30px_-18px_rgb(12_31_22_/_0.35)]" : "border-line"}`}
+          className={`glass-bar absolute inset-0 border-b border-line transition-[box-shadow] duration-200 ${scrolled ? "is-scrolled shadow-[0_8px_24px_-16px_rgb(12_31_22_/_0.3)]" : ""}`}
         />
         <div className="relative">
-          <div className="shell flex h-[4.5rem] items-center justify-between gap-4 2xl:gap-6">
+          <div className="shell flex h-[4.75rem] items-stretch justify-between gap-4 2xl:gap-6">
             <Brand />
             <DesktopNav />
             <div className="flex items-center gap-2 sm:gap-3">
