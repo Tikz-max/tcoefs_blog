@@ -1097,26 +1097,23 @@ body {
     }
 }
 
-/* The deep-green column that introduces a menu section. Darker than the
-   panel in the dark theme, so it still reads as its own column. */
-.nav-col,
-.nav-col::before {
-    background-color: #0b2a1c;
+/* The page behind an open menu: only lightly shaded, so it stays in view. */
+.nav-scrim {
+    background-color: rgb(12 31 22 / 0.12);
 }
-:root[data-theme="dark"] .nav-col,
-:root[data-theme="dark"] .nav-col::before {
-    background-color: #03100a;
+:root[data-theme="dark"] .nav-scrim {
+    background-color: rgb(0 0 0 / 0.25);
 }
 
-/* The page behind an open menu: dimmed, and softly blurred where supported. */
-.nav-scrim {
-    background-color: rgb(12 31 22 / 0.42);
+/* The open menu is frosted: the page shows faintly through it. */
+.nav-glass {
+    background-color: var(--color-paper);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .nav-scrim {
-        background-color: rgb(12 31 22 / 0.3);
-        -webkit-backdrop-filter: blur(3px);
-        backdrop-filter: blur(3px);
+    .nav-glass {
+        background-color: color-mix(in srgb, var(--color-paper) 84%, transparent);
+        -webkit-backdrop-filter: blur(20px) saturate(1.6);
+        backdrop-filter: blur(20px) saturate(1.6);
     }
 }
 
@@ -1164,8 +1161,8 @@ body {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
-    .nav-scrim {
-        background-color: rgb(12 31 22 / 0.42);
+    .nav-glass {
+        background-color: var(--color-paper);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
