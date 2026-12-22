@@ -285,7 +285,7 @@ const DesktopNav = () => {
         {panel && (
           <div key={panel.label} className="nav-panel-inner shell grid grid-cols-12">
             <div className="nav-col relative col-span-3 py-10 pr-10 text-white before:absolute before:inset-y-0 before:right-full before:w-[100vw]">
-              <p className="font-display text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.02em]">{panel.label}</p>
+              <p className="font-sans text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.02em]">{panel.label}</p>
               {panel.intro && <p className="mt-4 text-[0.9375rem] leading-relaxed text-white/75">{panel.intro}</p>}
               <a
                 href={panel.href}
@@ -331,7 +331,7 @@ const DesktopNav = () => {
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-[700ms] group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 </span>
-                <span className="mt-4 block font-display text-[1rem] font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-pine">
+                <span className="mt-4 block font-sans text-[1rem] font-semibold leading-snug text-ink transition-colors duration-150 group-hover:text-pine">
                   {panel.feature.title}
                 </span>
                 <span className="mt-2 inline-flex items-center gap-1.5 text-[0.84375rem] font-semibold text-pine">
@@ -369,7 +369,7 @@ const MobileMenu = ({ open, onClose, onSearch, onSignIn }) => {
 
   if (!open) return null;
 
-  const row = "flex min-h-14 w-full items-center justify-between text-left font-display text-[1.25rem] font-medium text-ink";
+  const row = "flex min-h-14 w-full items-center justify-between text-left font-sans text-[1.25rem] font-medium text-ink";
 
   return (
     <div
@@ -379,7 +379,7 @@ const MobileMenu = ({ open, onClose, onSearch, onSignIn }) => {
       aria-label="Menu"
     >
       <div className="flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line px-[var(--gutter)]">
-        <p className="font-display text-[1.0625rem] font-semibold text-ink">TCoEFS</p>
+        <p className="font-sans text-[1.0625rem] font-semibold text-ink">TCoEFS</p>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className={ringBtn}>
           <X className="size-5" />
         </button>

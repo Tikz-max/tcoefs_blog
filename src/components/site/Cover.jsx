@@ -2,18 +2,18 @@ import { useState } from "react";
 import { responsive } from "../../lib/image";
 
 /**
- * Story image at a fixed ratio with rounded corners. When an image is missing
- * or broken the tile falls back to the main site's deep green ground with a
- * soft lime glow and the topic name, so the layout never shows an empty hole.
+ * Story image at a fixed ratio. When an image is missing or broken the tile
+ * falls back to the Centre's deep green with the topic name, so the layout
+ * never shows an empty hole.
  */
 const Cover = ({
   src,
   alt = "",
   ratio = "3 / 2",
   className = "",
-  zoom = true,
+  zoom = false,
   eager = false,
-  rounded = "rounded-[20px]",
+  rounded = "rounded-none",
   label = "",
   imgClass = "",
   sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
@@ -39,12 +39,8 @@ const Cover = ({
         />
       ) : (
         <div className="absolute inset-0 flex items-end p-5">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-1/4 -top-1/2 h-[160%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgba(200,245,106,0.18),transparent)]"
-          />
           {label && (
-            <span className="relative font-display text-[clamp(1.25rem,2.4vw,1.875rem)] font-bold leading-none tracking-[-0.03em] text-white/90">
+            <span className="relative font-display text-[clamp(1.125rem,2vw,1.5rem)] font-semibold leading-none text-white/85">
               {label}
             </span>
           )}

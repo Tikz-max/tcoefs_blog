@@ -231,13 +231,12 @@ const WriteForUs = () => {
       <SiteHeader />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <section className="relative isolate overflow-hidden bg-forest text-white">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-1/4 -top-1/2 -z-10 h-[160%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(200,245,106,0.16),transparent)]" />
           <div className="shell pb-14 pt-12 sm:pb-20 sm:pt-16">
             <nav aria-label="Breadcrumb" className="text-[0.9rem] text-white/70">
               <Link to="/" className="hover:text-white">Blog</Link> <span aria-hidden="true">/</span> <span className="text-lime">Write for us</span>
             </nav>
             <p className="mt-6 text-[0.95rem] font-medium text-lime">Call for blog posts</p>
-            <h1 className="display mt-3 max-w-4xl text-[clamp(2.5rem,6vw,5rem)] !leading-[0.98] !tracking-[-0.045em]">
+            <h1 className="display mt-3 max-w-4xl text-[clamp(2.375rem,5vw,4rem)] !leading-[1.05]">
               Write for the TCoEFS Blog
             </h1>
             <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80 sm:text-[1.125rem]">
@@ -268,7 +267,7 @@ const WriteForUs = () => {
                 Research findings in plain language, practical lessons, analysis of a policy or market, and first-hand stories all work well.
               </p>
             </div>
-            <div className="rounded-2xl bg-mist p-6 sm:p-8">
+            <div className="rounded-[6px] bg-mist p-6 sm:p-8">
               <p className="flex items-center gap-2 eyebrow text-pine"><Users size={16} aria-hidden="true" /> Who can write</p>
               <ul className="mt-5 space-y-3">
                 {WHO.map((w) => <li key={w} className="border-b border-line pb-3 text-[1.0625rem] font-medium text-ink last:border-0 last:pb-0">{w}</li>)}

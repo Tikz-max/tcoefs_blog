@@ -84,7 +84,7 @@ const CommentSection = ({ postId }) => {
 
   return (
     <section aria-label="Comments" className="border-t border-line pt-8">
-      <h2 className="font-display text-[1.4rem] font-bold tracking-[-0.02em] text-ink">
+      <h2 className="font-display text-[1.4rem] font-semibold text-ink">
         Comments <span className="font-sans text-[0.95rem] font-medium text-stone">({comments.length})</span>
       </h2>
 
