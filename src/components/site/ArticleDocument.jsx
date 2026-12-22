@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { COVER_SIZES } from "../../lib/image";
 import { ChevronRight } from "lucide-react";
 import Cover from "./Cover";
 import { articleDate, categorySlug } from "../../lib/content";
@@ -97,7 +98,7 @@ export const ArticleCover = ({ article }) =>
         zoom={false}
         eager
         rounded="rounded-[6px]"
-        sizes="(min-width: 1280px) 1200px, 100vw"
+        sizes={COVER_SIZES}
         className="!aspect-[3/2] shadow-[0_24px_48px_-28px_rgb(12_31_22_/_0.5)] md:!aspect-[2/1]"
       />
       {article.image_caption && (

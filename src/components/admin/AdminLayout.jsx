@@ -50,7 +50,7 @@ const AdminLayout = ({ children }) => {
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-line px-5">
         <Link to="/admin" className="flex items-center gap-2.5">
-          <img src="/tcoefs-logo.png" alt="" className="h-8 w-auto" />
+          <img src="/tcoefs-logo-208.webp" alt="" className="h-8 w-auto" />
           <span className="leading-none">
             <span className="block font-serif text-[17px] font-semibold text-ink">Editorial desk</span>
             <span className="mt-0.5 block text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink-3">TCoEFS Blog</span>

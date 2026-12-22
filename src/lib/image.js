@@ -28,3 +28,8 @@ export function responsive(src, fallbackWidth = 828) {
   if (!path) return { src };
   return { src: at(path, fallbackWidth), srcSet: WIDTHS.map((w) => `${at(path, w)} ${w}w`).join(", ") };
 }
+
+// Widths of the two large photographs. The server asks for the same ones
+// early (api/_lib/seo.js), so the browser must be given identical values.
+export const LEAD_SIZES = "(min-width: 1024px) 480px, (min-width: 768px) 60vw, 100vw";
+export const COVER_SIZES = "(min-width: 1280px) 1200px, 100vw";

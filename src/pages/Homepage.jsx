@@ -21,6 +21,8 @@ import {
 import { site } from "../lib/site";
 import { storyPath } from "../lib/slug";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
+import { preloadedStories } from "../lib/preloaded";
+import { topicTitle } from "../lib/titles";
 
 const PAGE_SIZE = 10;
 const MORE_STEP = 8;
@@ -152,8 +154,8 @@ const WriteBox = ({ wide = false, className = "" }) => (
 
 const Homepage = () => {
   const [params, setParams] = useSearchParams();
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState(preloadedStories);
+  const [loading, setLoading] = useState(() => preloadedStories().length === 0);
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [moreVisible, setMoreVisible] = useState(MORE_STEP);
@@ -165,7 +167,7 @@ const Homepage = () => {
   const filtering = !!(topic || query || tag);
 
   useDocumentMeta(
-    topic ? `${topic.name}: food security in Nigeria` : query ? `Search: ${query}` : tag ? tag : null,
+    topic ? topicTitle(topic) : query ? `Search: ${query}` : tag ? tag : null,
     topic?.blurb,
     { path: topic ? `/?topic=${topic.slug}` : "/", noindex: !!(query || tag) },
   );
@@ -175,8 +177,9 @@ const Homepage = () => {
     (async () => {
       const { data, error } = await articlesApi.listPublished();
       if (cancelled) return;
-      setArticles(data);
-      setFailed(!!error && data.length === 0);
+      // Keep the stories that came with the page if the database cannot be reached.
+      if (data.length > 0 || !error) setArticles(data);
+      setFailed(!!error && data.length === 0 && preloadedStories().length === 0);
       setLoading(false);
     })();
     return () => {

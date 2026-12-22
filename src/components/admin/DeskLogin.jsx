@@ -71,7 +71,7 @@ const DeskLogin = () => {
       <div className="w-full max-w-[420px]">
         <div className="panel overflow-hidden">
           <div className="px-7 pb-7 pt-8">
-            <img src="/tcoefs-logo.png" alt="" className="h-11 w-auto" />
+            <img src="/tcoefs-logo-208.webp" alt="" className="h-11 w-auto" />
             <p className="mt-5 text-[12px] font-bold uppercase tracking-[0.14em] text-ink-3">Editorial desk</p>
             <h1 className="mt-1 font-serif text-[28px] font-semibold leading-tight tracking-tight">
               {mode === "password" ? "Sign in" : "Enter the code"}

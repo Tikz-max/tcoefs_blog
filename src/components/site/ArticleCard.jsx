@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Cover from "./Cover";
 import { articleDate } from "../../lib/content";
+import { LEAD_SIZES } from "../../lib/image";
 import { storyPath } from "../../lib/slug";
 
 /* Story blocks in a newspaper's manner: square-cornered photographs, a small
@@ -36,14 +37,14 @@ export const ArticleLead = ({ article }) => (
         ratio="3 / 2"
         eager
         label={article.category}
-        sizes="(min-width: 1024px) 480px, (min-width: 768px) 60vw, 100vw"
+        sizes={LEAD_SIZES}
         className="md:order-2"
       />
       <div className="min-w-0 md:order-1">
         <Label>{article.category}</Label>
-        <h3 className={`${headline} mt-2.5 text-[clamp(1.625rem,2.3vw,2rem)] leading-[1.15] tracking-[-0.01em]`}>
+        <h2 className={`${headline} mt-2.5 text-[clamp(1.625rem,2.3vw,2rem)] leading-[1.15] tracking-[-0.01em]`}>
           {article.title}
-        </h3>
+        </h2>
         {article.excerpt && (
           <p className="mt-3 line-clamp-5 text-[1rem] leading-relaxed text-ink-2">{article.excerpt}</p>
         )}

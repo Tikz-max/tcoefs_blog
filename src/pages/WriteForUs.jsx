@@ -4,44 +4,11 @@ import { ArrowRight, CheckCircle2, FileText, Loader2, Mail, PenLine, Search, Sen
 import SiteHeader from "../components/site/SiteHeader";
 import SiteFooter from "../components/site/SiteFooter";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
+import { GUIDE, STEPS, THEMES, WHO, WRITE_DESCRIPTION, WRITE_TITLE } from "../content/write-for-us";
 import { site } from "../lib/site";
 import { LIMITS, submissionMailto, submissionsApi, toSubmission } from "../lib/submissions";
 
-const THEMES = [
-  "Climate-smart agriculture",
-  "Livestock, animal health and genetics",
-  "Crops, seed systems and soils",
-  "Nutrition and diets",
-  "Post-harvest, processing and markets",
-  "Agribusiness and youth in agriculture",
-  "Policy and food systems",
-  "Stories from farms and communities",
-];
-
-const WHO = [
-  "Researchers and lecturers",
-  "Postgraduate and undergraduate students",
-  "Farmers, herders and cooperatives",
-  "Extension workers and veterinarians",
-  "Agripreneurs and processors",
-  "Partners, NGOs and policy makers",
-];
-
-const GUIDE = [
-  ["Length", "600 to 1,500 words. Shorter is fine if it is clear."],
-  ["Style", "Plain English for a general reader. Explain technical terms, keep paragraphs short, and lead with what is new."],
-  ["Evidence", "Link to the studies, data or reports you rely on. Say where figures come from."],
-  ["Original", "Your own work, not published elsewhere. Tell us about any conflict of interest."],
-  ["Photos", "Up to five, with a caption and credit for each. You must have permission to share them, including from people pictured."],
-  ["Respect", "No promotion of products, no political campaigning, and nothing that identifies a farmer or community without their consent."],
-];
-
-const STEPS = [
-  [PenLine, "Send your post", "Paste it in the form below or share a link to a Google Doc or Word file."],
-  [Search, "We review it", "The editorial team reads every submission and may suggest changes."],
-  [FileText, "We edit together", "We edit for length and clarity and agree the final version with you."],
-  [Sparkles, "We publish", "Your post appears on the blog with your name, and we share it on our channels."],
-];
+const STEP_ICONS = [PenLine, Search, FileText, Sparkles];
 
 const empty = {
   name: "", email: "", affiliation: "", role: "", phone: "",
@@ -220,11 +187,7 @@ const SubmissionForm = () => {
 };
 
 const WriteForUs = () => {
-  useDocumentMeta(
-    "Write for the TCoEFS Blog: Call for Blog Posts on Food Security in Nigeria",
-    "Researchers, students, farmers and practitioners: share your work on food security in Nigeria. Guidelines and how to send a blog post to the TCoEFS editorial team, University of Jos.",
-    { path: "/write-for-us" },
-  );
+  useDocumentMeta(WRITE_TITLE, WRITE_DESCRIPTION, { path: "/write-for-us" });
 
   return (
     <div className="min-h-screen bg-paper">
@@ -292,7 +255,7 @@ const WriteForUs = () => {
 
             <h3 className="display mt-16 text-[1.75rem] text-ink">How it works</h3>
             <ol className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((step, i) => { const [Icon, t, d] = step; return (
+              {STEPS.map(([t, d], i) => { const Icon = STEP_ICONS[i]; return (
                 <li key={t} className="panel p-6">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 place-items-center rounded-full bg-forest text-lime"><Icon size={18} aria-hidden="true" /></span>

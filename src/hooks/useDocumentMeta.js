@@ -1,7 +1,7 @@
 import { useEffect } from "react";
+import { HOME_TITLE, pageTitle } from "../lib/titles";
 
 const SITE_URL = "https://blog.tcoefs-unijos.org";
-const DEFAULT_TITLE = "Food Security in Nigeria: News and Research | TCoEFS Blog, University of Jos";
 
 const setAttr = (selector, attr, value) => {
   const el = document.querySelector(selector);
@@ -19,7 +19,7 @@ const setAttr = (selector, attr, value) => {
  */
 export function useDocumentMeta(title, description, { path, noindex = false } = {}) {
   useEffect(() => {
-    const full = title ? `${title} | TCoEFS Blog` : DEFAULT_TITLE;
+    const full = pageTitle(title);
     document.title = full;
     const url = `${SITE_URL}${path ?? window.location.pathname}`;
     const undo = [
@@ -33,7 +33,7 @@ export function useDocumentMeta(title, description, { path, noindex = false } = 
       setAttr('meta[name="robots"]', "content", noindex ? "noindex, follow" : null),
     ];
     return () => {
-      document.title = DEFAULT_TITLE;
+      document.title = HOME_TITLE;
       undo.forEach((fn) => fn && fn());
     };
   }, [title, description, path, noindex]);
