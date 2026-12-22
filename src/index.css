@@ -647,16 +647,16 @@
     }
     .prose-article h1,
     .prose-article h2 {
-        font-size: 1.6em;
+        font-size: 1.5em;
         line-height: 1.15;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: -0.025em;
         margin-top: 2em;
     }
     .prose-article h3 {
         font-size: 1.28em;
         line-height: 1.25;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: -0.015em;
         margin-top: 1.8em;
     }
@@ -774,7 +774,7 @@
         display: block;
         max-width: 100%;
         height: auto;
-        border-radius: 16px;
+        border-radius: 6px;
         background: var(--color-muted);
     }
     .prose-article > img {
@@ -1167,4 +1167,13 @@ body {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
+}
+
+/* The deep-green band behind a story's headline. */
+.article-band {
+    background-color: #0b2a1c;
+}
+:root[data-theme="dark"] .article-band {
+    background-color: #0b2a1c;
+    border-bottom: 1px solid var(--color-line);
 }
