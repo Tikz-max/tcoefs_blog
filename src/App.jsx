@@ -17,7 +17,7 @@ const ArticleEditor = lazy(() => import("./components/admin/ArticleEditor"));
 
 const Loading = () => (
   <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading">
-    <img src="/tcoefs-logo.png" alt="" className="h-16 w-auto animate-pulse opacity-70" />
+    <img src="/tcoefs-logo-208.webp" alt="" className="h-16 w-auto animate-pulse opacity-70" />
   </div>
 );
 

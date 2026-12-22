@@ -32,6 +32,7 @@ import {
   relatedArticles,
   shareLinks,
 } from "../lib/content";
+import { preloadedStories, preloadedStory } from "../lib/preloaded";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
 const useCopy = () => {
@@ -208,16 +209,19 @@ const ArticleSkeleton = () => (
 const ArticleView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [article, setArticle] = useState(null);
-  const [all, setAll] = useState([]);
-  const [state, setState] = useState("loading"); // loading | ready | missing
+  // A story opened directly comes with the page and shows without waiting.
+  const [article, setArticle] = useState(() => preloadedStory(id));
+  const [all, setAll] = useState(preloadedStories);
+  const [state, setState] = useState(() => (preloadedStory(id) ? "ready" : "loading")); // loading | ready | missing
   const bodyRef = useRef(null);
   const [lightbox, setLightbox] = useState(null);
   const [anchorCopied, setAnchorCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    setState("loading");
+    const sent = preloadedStory(id);
+    if (sent) setArticle(sent);
+    setState(sent ? "ready" : "loading");
     window.scrollTo({ top: 0 });
     (async () => {
       // The address is a readable slug; old links use the story's id.
@@ -228,6 +232,7 @@ const ArticleView = () => {
         data = byId ? withSlugs([byId])[0] : null;
       }
       if (cancelled) return;
+      if (sent && list.error) return; // Offline: keep the copy that came with the page.
       if (!data || !isPublished(data)) {
         setState("missing");
         return;
@@ -244,7 +249,11 @@ const ArticleView = () => {
     };
   }, [id, navigate]);
 
-  useDocumentMeta(article?.title, article?.excerpt, { path: article ? storyPath(article) : undefined });
+  const missing = state === "missing";
+  useDocumentMeta(missing ? "Page not found" : article?.title, missing ? undefined : article?.excerpt, {
+    path: article && !missing ? storyPath(article) : undefined,
+    noindex: missing,
+  });
 
   const prepared = useMemo(
     () => prepareArticleHtml(article?.content || ""),

@@ -9,7 +9,7 @@ const Logo = ({ size = "md", className = "" }) => {
 
   return (
     <img
-      src="/tcoefs-logo.png"
+      src="/tcoefs-logo-208.webp"
       alt="TCoEFS"
       className={`${sizes[size]} w-auto ${className}`}
     />

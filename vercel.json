@@ -27,8 +27,28 @@
       "destination": "/api/llms"
     },
     {
-      "source": "/((?!api).*)",
+      "source": "/feed.xml",
+      "destination": "/api/rss"
+    },
+    {
+      "source": "/llms-full.txt",
+      "destination": "/api/llms?full=1"
+    },
+    {
+      "source": "/write-for-us",
+      "destination": "/api/write-page"
+    },
+    {
+      "source": "/admin",
       "destination": "/app.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/api/not-found"
     }
   ],
   "headers": [
@@ -75,6 +95,18 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/news",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

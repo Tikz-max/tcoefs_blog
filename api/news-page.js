@@ -8,21 +8,28 @@ import {
   escapeHtml,
   findArticle,
   isoDate,
+  levelHeadings,
   ldJson,
   organization,
   postingLd,
+  preloadImage,
   prerender,
   storyDateLabel,
   storyListHtml,
+  summaryOf,
   website,
 } from "./_lib/seo.js";
+import { notFoundPage } from "./_lib/not-found.js";
+import { COVER_SIZES } from "../src/lib/image.js";
+import { pageTitle } from "../src/lib/titles.js";
 
-const notFound = (res) =>
-  res
-    .status(404)
-    .end(
-      `<!doctype html><html lang="en"><head><meta name="robots" content="noindex, nofollow"><title>Story not found | TCoEFS Blog</title></head><body><h1>Story not found</h1><p><a href="${SITE_URL}/">Back to the TCoEFS Blog</a></p></body></html>`,
-    );
+// The app needs the story, not which editor's account saved it.
+const publicFields = (story) => {
+  const copy = { ...story };
+  delete copy.created_by;
+  delete copy.updated_by;
+  return copy;
+};
 
 // Serve the real single-page app with this story's title, description,
 // social-card tags and schema.org data in <head>, and the full story as plain
@@ -41,7 +48,7 @@ export default async function handler(req, res) {
   } catch {
     return res.status(500).end("Failed to load the story");
   }
-  if (!article) return notFound(res);
+  if (!article) return notFoundPage(req, res);
 
   // Old links (/news/news13, /news/5) move permanently to the readable address.
   if (article.slug && articleId !== article.slug) {
@@ -95,19 +102,20 @@ export default async function handler(req, res) {
   <p>${published ? `<time datetime="${published}">${escapeHtml(storyDateLabel(article))}</time>` : ""}${article.author ? ` · By ${escapeHtml(article.author)}${article.author_role ? `, ${escapeHtml(article.author_role)}` : ""}` : " · TETFund Centre of Excellence in Food Security, University of Jos"}${article.read_time ? ` · ${escapeHtml(article.read_time)}` : ""}</p>
   ${article.excerpt ? `<p><strong>${escapeHtml(stripTags(article.excerpt))}</strong></p>` : ""}
   ${article.card_image_url ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(article.image_caption || article.title)}" />` : ""}
-  ${cleanHtml(article.content || "")}
+  ${levelHeadings(cleanHtml(article.content || ""))}
   ${tags.length ? `<p>Topics: ${tags.map((t) => `<a href="${SITE_URL}/?tag=${encodeURIComponent(t)}">${escapeHtml(t)}</a>`).join(", ")}</p>` : ""}
 </article>
 ${others.length ? `<section><h2>More stories on food security in Nigeria</h2>${storyListHtml(others)}</section>` : ""}`);
 
   const shell = await appShell(req, {
-    title: `${article.title} | TCoEFS Blog`,
+    title: pageTitle(article.title),
     description,
     url,
     image,
     type: "article",
-    extraHead,
+    extraHead: `${preloadImage(article.card_image_url, COVER_SIZES)}\n    ${extraHead}`,
     body,
+    data: { article: publicFields(article), list: list.map(summaryOf) },
   });
   if (shell) return res.status(200).end(shell);
 
@@ -117,7 +125,7 @@ ${others.length ? `<section><h2>More stories on food security in Nigeria</h2>${s
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(article.title)} | TCoEFS Blog</title>
+    <title>${escapeHtml(pageTitle(article.title))}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${escapeHtml(url)}" />
     <meta property="og:type" content="article" />

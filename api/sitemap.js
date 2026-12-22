@@ -1,4 +1,5 @@
 import { SITE_URL, absoluteUrl, articleUrl, escapeHtml, isoDate, listArticles } from "./_lib/seo.js";
+import { CATEGORIES, categorySlug } from "../src/lib/categories.js";
 
 // Every published story, with its last change date and cover image.
 export default async function handler(req, res) {
@@ -19,6 +20,7 @@ export default async function handler(req, res) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[
   entry(`${SITE_URL}/`, newest),
+  ...CATEGORIES.filter((c) => stories.some((a) => categorySlug(a.category) === c.slug)).map((c) => entry(`${SITE_URL}/?topic=${c.slug}`, "")),
   entry(`${SITE_URL}/write-for-us`, ""),
   ...stories.map((a) =>
     entry(

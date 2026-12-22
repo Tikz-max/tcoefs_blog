@@ -86,7 +86,7 @@ const AuthModal = ({ isOpen, onClose }) => {
         </button>
 
         <div className="px-7 pb-7 pt-9">
-          <img src="/tcoefs-logo.png" alt="" className="h-11 w-auto" />
+          <img src="/tcoefs-logo-208.webp" alt="" className="h-11 w-auto" />
           <h2 id="auth-title" className="mt-5 font-serif text-[28px] font-semibold leading-tight tracking-tight">
             {step === "email" ? "Sign in to TCoEFS Blog" : "Check your email"}
           </h2>

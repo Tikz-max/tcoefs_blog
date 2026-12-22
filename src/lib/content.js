@@ -6,37 +6,8 @@ export const MAIN_SITE_URL = "https://www.tcoefs-unijos.org";
 export const ORG_NAME = "TETFund Centre of Excellence in Food Security";
 export const ORG_SHORT = "TCoEFS";
 
-export const CATEGORIES = [
-  {
-    name: "News",
-    slug: "news",
-    blurb:
-      "Announcements, events and institutional updates from the Centre.",
-  },
-  {
-    name: "Research",
-    slug: "research",
-    blurb:
-      "Findings, analysis and evidence on food systems and food security.",
-  },
-  {
-    name: "Training",
-    slug: "training",
-    blurb:
-      "Capacity building, workshops and learning programmes for practitioners.",
-  },
-  {
-    name: "Partnership",
-    slug: "partnership",
-    blurb:
-      "Collaborations with government, industry and development partners.",
-  },
-];
-
-export const categorySlug = (name = "") => String(name).trim().toLowerCase();
-
-export const findCategory = (value = "") =>
-  CATEGORIES.find((c) => c.slug === categorySlug(value)) || null;
+import { categorySlug } from "./categories";
+export { CATEGORIES, categorySlug, findCategory } from "./categories";
 
 /** Editorial columns added by supabase/migrations/001_editorial_fields.sql */
 export const EDITORIAL_FIELDS = [

@@ -6,6 +6,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { findStory, storyPath, withSlugs } from "../../src/lib/slug.js";
+import { HOME_DESCRIPTION, HOME_TITLE } from "../../src/lib/titles.js";
+import { responsive } from "../../src/lib/image.js";
 
 export const SITE_URL = "https://blog.tcoefs-unijos.org";
 export const MAIN_URL = "https://www.tcoefs-unijos.org";
@@ -26,9 +28,7 @@ export const KEYWORDS = [
   "agricultural training Nigeria",
 ];
 
-export const HOME_TITLE = "Food Security in Nigeria: News and Research | TCoEFS Blog, University of Jos";
-export const HOME_DESCRIPTION =
-  "News and research on food security in Nigeria from the TETFund Centre of Excellence in Food Security (TCoEFS), University of Jos: field trials, livestock genetics, training and partnerships on the Jos Plateau.";
+export { HOME_DESCRIPTION, HOME_TITLE };
 
 const fallbackNews = JSON.parse(
   readFileSync(new URL("../../public/blog-images/news.generated.json", import.meta.url), "utf8"),
@@ -70,6 +70,27 @@ export const cleanHtml = (value = "") =>
     .replace(/<(script|iframe|object|embed)[^>]*\/?>/gi, "")
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
+
+/** Section headings one level below the title: some stories start at h3. */
+export const levelHeadings = (html = "") => (/<h2[\s>]/i.test(html) ? html : html.replace(/<(\/?)h3(?=[\s>])/gi, "<$1h2"));
+
+/** Story HTML as plain paragraphs, for llms-full.txt. */
+export const plainText = (html = "") =>
+  cleanHtml(html)
+    .replace(/<li[^>]*>/gi, "\n- ")
+    .replace(/<h[1-6][^>]*>/gi, "\n\n### ")
+    .replace(/<\/(p|h[1-6]|ul|ol|blockquote|figure|div)>|<br\s*\/?>/gi, "\n\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
 export const clip = (text = "", n = 158) => {
   const t = stripHtml(text);
@@ -303,6 +324,7 @@ export const siteLinks = [
   ["Photo gallery", "/gallery"],
   ["Videos", "/videos"],
   ["Resources", "/resources"],
+  ["Questions and answers", "/faq"],
   ["Contact", "/contact"],
   ["Cookie notice", "/cookies"],
 ];
@@ -337,8 +359,28 @@ export const prerender = (inner) =>
 
 // ---------------------------------------------------------------- App shell
 
-/** index.html with the generic tags replaced by the page's own. */
-export async function appShell(req, { title, description, url, image, type = "website", extraHead = "", body = "" }) {
+/** Story fields the front page and story cards need; body text is left out. */
+export const summaryOf = (a) =>
+  Object.fromEntries(
+    ["id", "slug", "title", "excerpt", "category", "card_image_url", "date", "published_date", "read_time", "featured", "tags", "author"]
+      .filter((k) => a[k] !== undefined && a[k] !== null)
+      .map((k) => [k, a[k]]),
+  );
+
+/** Ask for the page's large photograph at once, at the size the app will use. */
+export const preloadImage = (src, sizes) => {
+  if (!src) return "";
+  const img = responsive(src);
+  return img.srcSet
+    ? `<link rel="preload" as="image" imagesrcset="${escapeHtml(img.srcSet)}" imagesizes="${escapeHtml(sizes)}" fetchpriority="high" />`
+    : `<link rel="preload" as="image" href="${escapeHtml(img.src)}" fetchpriority="high" />`;
+};
+
+/**
+ * index.html with the generic tags replaced by the page's own. `data` is
+ * handed to the app (src/lib/preloaded.js) so it can show the page at once.
+ */
+export async function appShell(req, { title, description, url, image, type = "website", extraHead = "", body = "", data = null }) {
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   if (!host) return null;
   try {
@@ -356,9 +398,9 @@ export async function appShell(req, { title, description, url, image, type = "we
     const head = `
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <link rel="canonical" href="${escapeHtml(url)}" />
+    ${url ? `<link rel="canonical" href="${escapeHtml(url)}" />
+    <meta property="og:url" content="${escapeHtml(url)}" />` : ""}
     <meta property="og:type" content="${type}" />
-    <meta property="og:url" content="${escapeHtml(url)}" />
     <meta property="og:site_name" content="TCoEFS Blog" />
     <meta property="og:locale" content="en_NG" />
     <meta property="og:title" content="${escapeHtml(title)}" />
@@ -370,9 +412,11 @@ export async function appShell(req, { title, description, url, image, type = "we
     <meta name="twitter:image" content="${escapeHtml(image)}" />
     ${extraHead}
     `;
+    const json = data ? `<script type="application/json" id="tcoefs-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : "";
+    // Functions, so that "$" in a story is not read as a replacement pattern.
     return html
-      .replace("</head>", `${head}</head>`)
-      .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+      .replace("</head>", () => `${head}</head>`)
+      .replace('<div id="root"></div>', () => `<div id="root">${body}</div>${json}`);
   } catch {
     return null;
   }
