@@ -40,7 +40,7 @@ const SiteFooter = () => {
             <span className="grid size-14 shrink-0 place-items-center rounded bg-white p-1.5">
               <img src="/tcoefs-logo-208.webp" alt="" width="104" height="90" loading="lazy" className="h-auto w-full" />
             </span>
-            <span className="max-w-[16rem] font-display text-[1.0625rem] font-semibold leading-tight">
+            <span className="max-w-[16rem] font-sans text-[1.0625rem] font-semibold leading-tight">
               TETFund Centre of Excellence in Food Security
             </span>
           </a>
@@ -140,7 +140,7 @@ const SiteFooter = () => {
               <button
                 type="button"
                 onClick={toggle}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[4px] px-3 text-[0.8125rem] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
                 aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
               >
                 {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
@@ -149,7 +149,7 @@ const SiteFooter = () => {
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[4px] px-3 text-[0.8125rem] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <ArrowUp className="size-3.5" /> Back to top
               </button>

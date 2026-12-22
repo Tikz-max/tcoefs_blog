@@ -56,7 +56,7 @@ const LikeButton = ({ postId, showCount = true }) => {
       <button
         onClick={handleLike}
         disabled={loading}
-        className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[0.9375rem] font-semibold transition-colors disabled:opacity-60 ${
+        className={`inline-flex h-10 items-center gap-2 rounded-[4px] border px-4 text-[0.9375rem] font-semibold transition-colors disabled:opacity-60 ${
           liked
             ? "border-forest bg-forest text-lime"
             : "border-ink/15 bg-surface text-ink hover:border-ink"

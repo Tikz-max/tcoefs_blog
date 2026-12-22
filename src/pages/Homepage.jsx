@@ -1,140 +1,150 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ChevronRight, Rss, Search, SearchX } from "lucide-react";
+import { ArrowRight, ChevronRight, Rss, Search } from "lucide-react";
 import SiteHeader from "../components/site/SiteHeader";
 import SiteFooter from "../components/site/SiteFooter";
-import Reveal from "../components/site/Reveal";
 import {
   ArticleCard,
-  ArticleCompact,
-  ArticleFeature,
+  ArticleHeadline,
+  ArticleLead,
   ArticleListItem,
+  Meta,
 } from "../components/site/ArticleCard";
 import { articlesApi } from "../lib/articles";
 import {
   CATEGORIES,
-  MAIN_SITE_URL,
   categorySlug,
   findCategory,
   normaliseTags,
   stripHtml,
 } from "../lib/content";
 import { site } from "../lib/site";
+import { storyPath } from "../lib/slug";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
-const PAGE_SIZE = 9;
-const MORE_STEP = 6;
+const PAGE_SIZE = 10;
+const MORE_STEP = 8;
 
 /* ------------------------------------------------------ Shared pieces */
 
-/** Breadcrumb in the main site's page-hero style: Home and News and events live on the main site. */
-const Crumbs = ({ current, topicCrumb }) => (
-  <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.875rem] text-white/75">
-    <a href={site.home} className="inline-flex min-h-8 items-center hover:text-white">Home</a>
+const today = () =>
+  new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/** Breadcrumb: Home and News and events live on the main site. */
+const Crumbs = ({ topicCrumb }) => (
+  <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-stone">
+    <a href={site.home} className="inline-flex min-h-8 items-center hover:text-ink">Home</a>
     <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />
-    <a href={site.newsEvents} className="inline-flex min-h-8 items-center hover:text-white">News and events</a>
+    <a href={site.newsEvents} className="inline-flex min-h-8 items-center hover:text-ink">News and events</a>
     <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />
-    {current ? (
-      <span aria-current="page" className="font-medium text-lime">Blog</span>
-    ) : (
+    {topicCrumb ? (
       <>
-        <Link to="/" className="inline-flex min-h-8 items-center hover:text-white">Blog</Link>
+        <Link to="/" className="inline-flex min-h-8 items-center hover:text-ink">Blog</Link>
         <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />
-        <span aria-current="page" className="font-medium text-lime">{topicCrumb}</span>
+        <span aria-current="page" className="text-ink">{topicCrumb}</span>
       </>
+    ) : (
+      <span aria-current="page" className="text-ink">Blog</span>
     )}
   </nav>
 );
 
-/** Forest band with a soft lime glow, as the main site's PageHero without a photograph. */
-const Band = ({ children, className = "" }) => (
-  <section className={`relative isolate overflow-hidden bg-forest text-white ${className}`}>
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute -right-1/4 -top-1/2 -z-10 h-[160%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(200,245,106,0.16),transparent)]"
-    />
-    <div className="shell pb-14 pt-12 sm:pb-16 sm:pt-16">{children}</div>
-  </section>
+/**
+ * Section masthead, as on a newspaper's section front: the title, a one-line
+ * description, then a ruled bar with the topics and a search field.
+ */
+const Masthead = ({ title, dek, topicCrumb, active = "latest", query = "", onSearch }) => (
+  <header className="bg-paper">
+    <div className="shell pt-6 sm:pt-8">
+      <Crumbs topicCrumb={topicCrumb} />
+      <div className="mt-5 flex flex-col gap-3 pb-6 md:flex-row md:items-end md:justify-between md:gap-10 md:pb-7">
+        <div className="min-w-0">
+          <h1 className="break-words font-display text-[clamp(2.125rem,4.4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ink">
+            {title}
+          </h1>
+          {dek && <p className="mt-3 max-w-[62ch] text-[1rem] leading-relaxed text-stone md:text-[1.0625rem]">{dek}</p>}
+        </div>
+        <p className="shrink-0 text-[0.8125rem] text-stone md:pb-1.5">
+          <span className="hidden md:inline">{today()}</span>
+          <a href="/rss.xml" className="inline-flex min-h-8 items-center gap-1.5 hover:text-ink md:ml-5">
+            <Rss className="size-3.5" aria-hidden="true" /> RSS feed
+          </a>
+        </p>
+      </div>
+
+      <div className="flex flex-col border-y border-line border-t-ink md:flex-row md:items-stretch md:justify-between" style={{ borderTopWidth: 2 }}>
+        <nav aria-label="Topics" className="no-scrollbar -mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] md:mx-0 md:px-0">
+          <ul className="flex h-12 items-stretch gap-6 whitespace-nowrap text-[0.9375rem]">
+            {[{ slug: "latest", name: "Latest", to: "/" }, ...CATEGORIES.map((c) => ({ ...c, to: `/?topic=${c.slug}` }))].map((c) => (
+              <li key={c.slug} className="flex">
+                <Link
+                  to={c.to}
+                  aria-current={active === c.slug ? "page" : undefined}
+                  className={`relative flex items-center font-semibold transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-pine after:transition-transform ${
+                    active === c.slug ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0 hover:text-ink"
+                  }`}
+                >
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <form onSubmit={onSearch} role="search" className="flex items-center border-t border-line py-2 md:border-0 md:py-0">
+          <label className="flex h-9 w-full items-center gap-2 rounded-[4px] border border-line px-3 focus-within:border-ink md:w-64">
+            <Search className="size-4 shrink-0 text-stone" aria-hidden="true" />
+            <input
+              key={query}
+              name="q"
+              defaultValue={query}
+              placeholder="Search the blog"
+              aria-label="Search the blog"
+              className="h-full w-full min-w-0 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-stone"
+            />
+          </label>
+        </form>
+      </div>
+    </div>
+  </header>
 );
 
-const SectionTitle = ({ eyebrow, title, id, children }) => (
-  <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-    <div>
-      {eyebrow && <p className="text-[0.95rem] font-medium text-pine">{eyebrow}</p>}
-      <h2 id={id} className="display mt-3 text-[clamp(2rem,4.2vw,3.5rem)] text-ink">{title}</h2>
-    </div>
+/** Section heading over a heavy rule, as on a newspaper page. */
+const SectionHead = ({ id, title, children }) => (
+  <div className="flex items-end justify-between gap-4 border-t-2 border-ink pt-3">
+    <h2 id={id} className="font-display text-[1.5rem] font-semibold leading-tight text-ink">{title}</h2>
     {children}
   </div>
 );
 
-/* --------------------------------------------------------------- Hero */
-
-const Hero = ({ total, counts, onSearch }) => (
-  <Band>
-    <Crumbs current />
-
-    <h1 className="display fade-up mt-5 max-w-5xl text-[clamp(2.5rem,6vw,5.25rem)] !leading-[0.98] !tracking-[-0.045em]">
-      News and research on food security in Nigeria
-    </h1>
-
-    <p className="fade-up mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80 sm:text-[1.125rem]" style={{ "--d": 1 }}>
-      Research, training and partnership updates from the TETFund Centre of Excellence in Food Security, University of Jos.
-    </p>
-
-    <form
-      onSubmit={onSearch}
-      role="search"
-      className="fade-up mt-8 flex w-full max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5"
-      style={{ "--d": 2 }}
-    >
-      <Search className="size-[1.125rem] shrink-0 text-[#4b5850]" aria-hidden="true" />
-      <input
-        name="q"
-        placeholder="Search stories"
-        aria-label="Search stories"
-        className="h-11 w-full min-w-0 bg-transparent text-[1rem] text-[#0c1f16] outline-none placeholder:text-[#4b5850]/80"
-      />
-      <button type="submit" className="inline-flex h-11 shrink-0 items-center rounded-full bg-forest px-6 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-leaf">
-        Search
-      </button>
-    </form>
-
-    <ul className="fade-up mt-7 flex flex-wrap gap-2" style={{ "--d": 3 }} aria-label="Browse by topic">
-      {CATEGORIES.map((c) => (
-        <li key={c.slug}>
-          <Link
-            to={`/?topic=${c.slug}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-[0.9rem] font-medium text-white transition-colors hover:bg-white/20"
-          >
-            {c.name}
-            <span className="text-[0.8rem] tabular-nums text-lime">{counts[c.slug] || 0}</span>
-          </Link>
-        </li>
-      ))}
-      <li className="inline-flex min-h-11 items-center px-2 text-[0.9rem] text-white/60">
-        {total} {total === 1 ? "story" : "stories"} published
-      </li>
-    </ul>
-  </Band>
+const HomeSkeleton = () => (
+  <div className="shell pt-8" aria-busy="true" aria-label="Loading stories">
+    <div className="skeleton h-3 w-48 !rounded-[2px]" />
+    <div className="skeleton mt-6 h-12 w-full max-w-[640px] !rounded-[2px]" />
+    <div className="skeleton mt-8 h-12 w-full !rounded-[2px]" />
+    <div className="mt-8 grid gap-8 lg:grid-cols-12">
+      <div className="skeleton aspect-[16/9] !rounded-none lg:col-span-8" />
+      <div className="space-y-6 lg:col-span-4">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 !rounded-[2px]" />)}
+      </div>
+    </div>
+  </div>
 );
 
-const HomeSkeleton = () => (
-  <div aria-busy="true" aria-label="Loading stories">
-    <section className="bg-forest">
-      <div className="shell pb-16 pt-14 sm:pt-20">
-        <div className="skeleton !bg-white/10 !bg-none h-4 w-56" />
-        <div className="skeleton !bg-white/10 !bg-none mt-6 h-16 w-full max-w-[860px]" />
-        <div className="skeleton !bg-white/10 !bg-none mt-3 h-16 w-2/3 max-w-[560px]" />
-        <div className="skeleton !bg-white/10 !bg-none mt-8 h-14 w-full max-w-xl !rounded-full" />
-      </div>
-    </section>
-    <section className="bg-mist py-16">
-      <div className="shell grid gap-4 lg:grid-cols-3">
-        <div className="skeleton h-[26rem] !rounded-[24px] lg:col-span-2 lg:row-span-2" />
-        <div className="skeleton h-64 !rounded-[24px]" />
-        <div className="skeleton h-64 !rounded-[24px]" />
-      </div>
-    </section>
+/** The call for posts, as an opinion desk's note. */
+const WriteBox = ({ wide = false, className = "" }) => (
+  <div className={`rounded-[6px] bg-mist p-6 sm:p-8 ${wide ? "md:flex md:items-center md:justify-between md:gap-10" : ""} ${className}`}>
+    <div>
+      <p className="text-[0.8125rem] font-semibold text-pine">Call for blog posts</p>
+      <h2 className={`mt-2 font-display font-semibold leading-tight text-ink ${wide ? "text-[clamp(1.5rem,2.6vw,2rem)]" : "text-[1.375rem]"}`}>
+        Write for the TCoEFS Blog
+      </h2>
+      <p className="mt-2 max-w-[58ch] text-[0.975rem] leading-relaxed text-ink-2">
+        Researchers, students, farmers and practitioners: send us your post on food security in Nigeria and the editorial team will help you publish it.
+      </p>
+    </div>
+    <Link to="/write-for-us" className={`btn btn-primary shrink-0 ${wide ? "mt-5 md:mt-0" : "mt-5"}`}>
+      Send a post <ArrowRight className="size-4" />
+    </Link>
   </div>
 );
 
@@ -204,18 +214,22 @@ const Homepage = () => {
 
   const lead = articles.find((a) => a.featured) || articles[0];
   const rest = articles.filter((a) => a.id !== lead?.id);
-  const side = rest.slice(0, 2);
-  const compact = rest.slice(2, 5);
-  const more = rest.slice(5);
+  const top = rest.slice(0, 4);
+  const more = rest.slice(4);
+  const byTopic = CATEGORIES.map((c) => ({
+    ...c,
+    stories: articles.filter((a) => categorySlug(a.category) === c.slug).slice(0, 3),
+  })).filter((c) => c.stories.length > 0);
 
   const onSearch = (e) => {
     e.preventDefault();
     const q = new FormData(e.currentTarget).get("q")?.toString().trim();
-    if (q) setParams({ q });
+    setParams(q ? { q } : {});
   };
 
-  const archiveLabel = topic && !query && !tag ? topic.name : tag && !query ? tag : `“${query}”`;
+  const archiveLabel = topic && !query && !tag ? topic.name : tag && !query ? tag : `Search: “${query}”`;
   const crumbLabel = topic && !query && !tag ? topic.name : tag && !query ? "Tag" : "Search";
+  const frontDek = "News, research and training from the TETFund Centre of Excellence in Food Security, University of Jos.";
 
   return (
     <div className="min-h-screen bg-paper">
@@ -232,85 +246,86 @@ const Homepage = () => {
       ) : filtering ? (
         /* ------------------------------ Archive ------------------------------ */
         <main id="main" tabIndex={-1} className="focus:outline-none">
-          <Band>
-            <Crumbs topicCrumb={crumbLabel} />
-            <h1 className="display mt-5 max-w-5xl break-words text-[clamp(2.5rem,6vw,5.25rem)] !leading-[0.98] !tracking-[-0.045em]">
-              {archiveLabel}
-            </h1>
-            {topic && !query && <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80 sm:text-[1.125rem]">{topic.blurb}</p>}
-            <div className="mt-7 flex flex-wrap items-center gap-2">
-              <span className="inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-[0.85rem] font-medium text-white">
-                {results.length} {results.length === 1 ? "story" : "stories"}
-              </span>
-              {query && topic && (
-                <span className="inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-[0.85rem] font-medium text-white">{topic.name}</span>
-              )}
-              {(query || tag) && (
-                <button onClick={() => setParams({})} className="inline-flex min-h-11 items-center rounded-full bg-lime px-5 text-[0.85rem] font-semibold text-[#0c1f16] transition-transform hover:-translate-y-0.5">
-                  Clear
-                </button>
-              )}
-              <label className="ml-auto flex items-center gap-2 text-[0.85rem] text-white/75">
-                Sort
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  className="h-11 rounded-full border border-white/20 bg-white/10 pl-4 pr-3 text-[0.9rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-lime"
-                >
-                  <option value="newest" className="text-black">Newest first</option>
-                  <option value="oldest" className="text-black">Oldest first</option>
-                </select>
-              </label>
-            </div>
-          </Band>
+          <Masthead
+            title={archiveLabel}
+            dek={topic && !query && !tag ? topic.blurb : null}
+            topicCrumb={crumbLabel}
+            active={topic && !query && !tag ? topic.slug : ""}
+            query={query}
+            onSearch={onSearch}
+          />
 
-          <div className="bg-mist py-12 sm:py-16">
-            <div className="shell grid gap-10 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-8">
-                {results.length === 0 ? (
-                  <div className="card p-10 text-center sm:p-12">
-                    <SearchX size={36} className="mx-auto text-stone" />
-                    <h2 className="display display-md mt-5 text-ink">No stories found</h2>
-                    <p className="mt-3 text-stone">Try a different search term, or browse the latest stories.</p>
-                    <Link to="/" className="btn btn-primary btn-lg mt-7">Browse latest</Link>
-                  </div>
-                ) : (
-                  <>
-                    {results.slice(0, visible).map((a, i) => (
-                      <Reveal key={a.id} index={i % 3}>
-                        <ArticleListItem article={a} />
-                      </Reveal>
-                    ))}
-                    {results.length > visible && (
-                      <div className="pt-4">
-                        <button onClick={() => setVisible((v) => v + PAGE_SIZE)} className="btn btn-secondary btn-lg">Show more stories</button>
-                      </div>
-                    )}
-                  </>
+          <div className="shell grid gap-x-12 gap-y-12 pb-20 pt-8 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.875rem] text-stone">
+                <span>
+                  {results.length} {results.length === 1 ? "story" : "stories"}
+                  {query && topic ? ` in ${topic.name}` : ""}
+                </span>
+                {(query || tag) && (
+                  <button onClick={() => setParams({})} className="font-semibold text-pine underline-offset-4 hover:underline">
+                    Clear search
+                  </button>
                 )}
+                <label className="ml-auto flex items-center gap-2">
+                  Sort
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    className="h-9 rounded-[4px] border border-line bg-paper px-2 text-[0.875rem] font-medium text-ink outline-none focus-visible:border-ink"
+                  >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                  </select>
+                </label>
               </div>
-              <aside className="lg:col-span-4">
-                <div className="card p-6 lg:sticky lg:top-28">
-                  <p className="eyebrow text-pine">Browse by topic</p>
-                  <ul className="mt-3">
-                    {CATEGORIES.map((c) => (
-                      <li key={c.slug} className="border-b border-line last:border-0">
-                        <Link
-                          to={`/?topic=${c.slug}`}
-                          aria-current={topic?.slug === c.slug ? "page" : undefined}
-                          className={`flex min-h-14 items-center justify-between gap-3 font-display text-[1.25rem] font-bold tracking-[-0.02em] transition-colors hover:text-pine ${
-                            topic?.slug === c.slug ? "text-pine" : "text-ink"
-                          }`}
-                        >
-                          {c.name}
-                          <span className="rounded-full bg-mist px-3 py-1 font-sans text-[0.8rem] font-medium tabular-nums text-stone">{counts[c.slug] || 0}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+
+              {results.length === 0 ? (
+                <div className="border-t border-line py-14">
+                  <h2 className="font-display text-[1.5rem] font-semibold text-ink">No stories found</h2>
+                  <p className="mt-2 text-stone">Try a different word, or browse the latest stories.</p>
+                  <Link to="/" className="btn btn-primary mt-6">Latest stories</Link>
                 </div>
-              </aside>
+              ) : (
+                <>
+                  <div className="border-t border-line pt-7">
+                    {results.slice(0, visible).map((a) => (
+                      <ArticleListItem key={a.id} article={a} />
+                    ))}
+                  </div>
+                  {results.length > visible && (
+                    <div className="pt-8">
+                      <button onClick={() => setVisible((v) => v + PAGE_SIZE)} className="btn btn-secondary">Load more stories</button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
+
+            <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-10">
+              <div className="lg:sticky lg:top-28">
+                <SectionHead title="Topics" />
+                <ul className="mt-2">
+                  {CATEGORIES.map((c) => (
+                    <li key={c.slug} className="border-b border-line">
+                      <Link
+                        to={`/?topic=${c.slug}`}
+                        aria-current={topic?.slug === c.slug ? "page" : undefined}
+                        className={`flex min-h-14 items-center justify-between gap-3 text-[1rem] font-semibold transition-colors hover:text-pine ${
+                          topic?.slug === c.slug ? "text-pine" : "text-ink"
+                        }`}
+                      >
+                        {c.name}
+                        <span className="text-[0.8125rem] font-normal tabular-nums text-stone">
+                          {counts[c.slug] || 0} {(counts[c.slug] || 0) === 1 ? "story" : "stories"}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <WriteBox className="mt-10" />
+              </div>
+            </aside>
           </div>
         </main>
       ) : articles.length === 0 ? (
@@ -321,124 +336,83 @@ const Homepage = () => {
       ) : (
         /* ----------------------------- Front page ---------------------------- */
         <main id="main" tabIndex={-1} className="focus:outline-none">
-          <Hero total={articles.length} counts={counts} onSearch={onSearch} />
+          <Masthead title="Food security news and research" dek={frontDek} onSearch={onSearch} />
 
-          {/* Latest: one large story and the rest beside it (main site field notes) */}
-          <section aria-labelledby="latest" className="bg-mist py-16 sm:py-24">
-            <div className="shell">
-              <SectionTitle eyebrow="Blog" title="Latest from the Centre" id="latest">
-                <div className="flex flex-wrap gap-x-6 gap-y-2">
-                  <a href={site.newsEvents} className="inline-flex min-h-11 items-center gap-1.5 text-[0.975rem] font-semibold text-pine">
-                    Newsletters and events <ArrowUpRight className="size-4" />
-                  </a>
-                  <a href="/rss.xml" className="inline-flex min-h-11 items-center gap-1.5 text-[0.975rem] font-semibold text-pine">
-                    RSS feed <Rss className="size-4" />
-                  </a>
-                </div>
-              </SectionTitle>
-
-              <div className="mt-10 grid gap-4 lg:grid-cols-3">
-                <Reveal className="lg:col-span-2 lg:row-span-2">
-                  <ArticleFeature article={lead} />
-                </Reveal>
-                {side.map((a, i) => (
-                  <Reveal key={a.id} index={i + 1}>
-                    <ArticleCard article={a} showExcerpt={false} />
-                  </Reveal>
-                ))}
+          {/* Lead story and the next four headlines */}
+          <section aria-label="Top stories" className="shell pt-8">
+            <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <ArticleLead article={lead} />
               </div>
-
-              {compact.length > 0 && (
-                <ul className="mt-4 grid gap-4 md:grid-cols-3">
-                  {compact.map((a, i) => (
-                    <Reveal as="li" key={a.id} index={i}>
-                      <ArticleCompact article={a} />
-                    </Reveal>
+              {top.length > 0 && (
+                <ul className="lg:col-span-4 lg:border-l lg:border-line lg:pl-10">
+                  {top.map((a) => (
+                    <li key={a.id} className="border-b border-line py-5 first:pt-0 last:border-0 max-lg:first:border-t max-lg:first:pt-5">
+                      <ArticleHeadline article={a} />
+                    </li>
                   ))}
                 </ul>
               )}
             </div>
           </section>
 
-          {/* More stories */}
+          {/* Latest */}
           {more.length > 0 && (
-            <section aria-labelledby="more" className="py-16 sm:py-24">
-              <div className="shell">
-                <SectionTitle eyebrow="Archive" title="More stories" id="more" />
-                <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {more.slice(0, moreVisible).map((a, i) => (
-                    <Reveal key={a.id} index={i % 3}>
-                      <ArticleCard article={a} />
-                    </Reveal>
-                  ))}
+            <section aria-labelledby="latest" className="shell pt-16">
+              <SectionHead id="latest" title="Latest stories">
+                <a href={site.newsEvents} className="pb-1 text-[0.875rem] font-semibold text-pine underline-offset-4 hover:underline">
+                  Newsletters and events
+                </a>
+              </SectionHead>
+              <div className="mt-6 grid gap-x-7 sm:gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                {more.slice(0, moreVisible).map((a) => (
+                  <ArticleCard key={a.id} article={a} />
+                ))}
+              </div>
+              {more.length > moreVisible && (
+                <div className="mt-10 border-t border-line pt-6 text-center">
+                  <button onClick={() => setMoreVisible((v) => v + MORE_STEP)} className="btn btn-secondary">
+                    Load more stories
+                  </button>
                 </div>
-                {more.length > moreVisible && (
-                  <div className="mt-8">
-                    <button onClick={() => setMoreVisible((v) => v + MORE_STEP)} className="btn btn-secondary btn-lg">
-                      Show more stories
-                    </button>
+              )}
+            </section>
+          )}
+
+          {/* By topic */}
+          {byTopic.length > 0 && (
+            <section aria-labelledby="by-topic" className="shell pt-16">
+              <SectionHead id="by-topic" title="By topic" />
+              <div className="mt-6 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                {byTopic.map((c) => (
+                  <div key={c.slug}>
+                    <h3 className="border-b border-line pb-3">
+                      <Link to={`/?topic=${c.slug}`} className="group inline-flex items-center gap-1.5 font-display text-[1.25rem] font-semibold text-ink hover:text-pine">
+                        {c.name}
+                        <ChevronRight className="size-4 text-stone transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </Link>
+                    </h3>
+                    <ul>
+                      {c.stories.map((a) => (
+                        <li key={a.id} className="border-b border-line py-4">
+                          <Link to={storyPath(a)} className="group block">
+                            <span className="block font-display text-[1.0625rem] font-semibold leading-[1.3] text-ink transition-colors group-hover:text-pine">
+                              {a.title}
+                            </span>
+                            <Meta article={a} readTime={false} className="mt-1.5" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                )}
+                ))}
               </div>
             </section>
           )}
 
-          {/* Topics */}
-          <section aria-labelledby="topics" className={`py-16 sm:py-24 ${more.length > 0 ? "bg-mist" : ""}`}>
-            <div className="shell">
-              <SectionTitle eyebrow="Topics" title="Explore by topic" id="topics" />
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {CATEGORIES.map((c, i) => (
-                  <Reveal key={c.slug} index={i}>
-                    <Link to={`/?topic=${c.slug}`} className="card group flex h-full min-h-[15rem] flex-col p-7">
-                      <span className="text-[0.85rem] font-medium tabular-nums text-pine">
-                        {counts[c.slug] || 0} {(counts[c.slug] || 0) === 1 ? "story" : "stories"}
-                      </span>
-                      <span className="display display-md mt-10 text-ink">{c.name}</span>
-                      <span className="mt-2 text-[0.95rem] leading-relaxed text-stone">{c.blurb}</span>
-                      <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[0.9375rem] font-semibold text-pine">
-                        <span className="link-draw">Read {c.name.toLowerCase()} stories</span>
-                        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                      </span>
-                    </Link>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </section>
-
           {/* Call for posts */}
-          <section aria-labelledby="write" className="bg-forest py-14 text-white sm:py-20">
-            <div className="shell grid gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-8">
-                <p className="text-[0.95rem] font-medium text-lime">Call for blog posts</p>
-                <h2 id="write" className="display mt-3 text-[clamp(2rem,4.2vw,3.25rem)]">Have something to say about food security in Nigeria?</h2>
-                <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">
-                  Researchers, students, farmers and practitioners: send us your post and the editorial team will help you publish it here.
-                </p>
-              </div>
-              <div className="lg:col-span-4 lg:flex lg:justify-end">
-                <Link to="/write-for-us" className="btn btn-lime btn-lg">
-                  Write for us <ArrowRight className="size-4" />
-                </Link>
-              </div>
-            </div>
-          </section>
-
-          {/* Closing */}
-          <section aria-label="About the Centre" className={`py-16 sm:py-24 ${more.length > 0 ? "" : "bg-mist"}`}>
-            <div className="shell grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8">
-                <p className="eyebrow text-pine">About the Centre</p>
-                <p className="display display-lg mt-4 text-ink">Strengthening food systems through research, training and partnership.</p>
-              </div>
-              <div className="lg:col-span-4 lg:flex lg:justify-end">
-                <a href={MAIN_SITE_URL} className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-forest px-7 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-leaf">
-                  Visit the main website
-                  <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </a>
-              </div>
-            </div>
+          <section aria-label="Write for us" className="shell pb-20 pt-16">
+            <WriteBox wide />
           </section>
         </main>
       )}

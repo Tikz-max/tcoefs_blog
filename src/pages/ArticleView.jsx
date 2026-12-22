@@ -19,7 +19,6 @@ import {
 } from "../components/site/ShareIcons";
 import Lightbox from "../components/site/Lightbox";
 import BackToTop from "../components/site/BackToTop";
-import Reveal from "../components/site/Reveal";
 import LikeButton from "../components/LikeButton";
 import CommentSection from "../components/CommentSection";
 import { articlesApi } from "../lib/articles";
@@ -201,7 +200,7 @@ const ArticleSkeleton = () => (
       <div className="skeleton mt-3 h-12 w-4/5" />
       <div className="skeleton mt-8 h-5 w-full" />
       <div className="skeleton mt-2 h-5 w-2/3" />
-      <div className="skeleton mt-10 aspect-[16/9] w-full !rounded-[24px]" />
+      <div className="skeleton mt-10 aspect-[16/9] w-full !rounded-[6px]" />
     </div>
   </div>
 );
@@ -412,49 +411,45 @@ const ArticleView = () => {
 
         {(newer || older) && (
           <div className="shell">
-            <Reveal as="nav" aria-label="More from the Centre" className="no-print mt-16 grid gap-4 md:mt-20 md:grid-cols-2">
+            <nav aria-label="More from the Centre" className="no-print mt-16 grid border-y border-line md:mt-20 md:grid-cols-2">
               {older ? (
-                <Link to={storyPath(older)} className="card group p-6 sm:p-7">
-                  <p className="flex items-center gap-2 text-[0.85rem] font-medium text-pine">
-                    <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-1" /> Previous story
+                <Link to={storyPath(older)} className="group py-6 md:pr-8">
+                  <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-pine">
+                    <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" /> Previous story
                   </p>
-                  <p className="mt-2 line-clamp-2 font-display text-[1.25rem] font-bold leading-snug tracking-[-0.02em] text-ink">
-                    <span className="link-draw">{older.title}</span>
+                  <p className="mt-2 line-clamp-2 font-display text-[1.1875rem] font-semibold leading-snug text-ink transition-colors group-hover:text-pine">
+                    {older.title}
                   </p>
                 </Link>
               ) : <span className="hidden md:block" />}
               {newer && (
-                <Link to={storyPath(newer)} className="card group p-6 text-left sm:p-7 md:text-right">
-                  <p className="flex items-center gap-2 text-[0.85rem] font-medium text-pine md:justify-end">
-                    Next story <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                <Link to={storyPath(newer)} className="group border-t border-line py-6 md:border-l md:border-t-0 md:pl-8 md:text-right">
+                  <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-pine md:justify-end">
+                    Next story <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
                   </p>
-                  <p className="mt-2 line-clamp-2 font-display text-[1.25rem] font-bold leading-snug tracking-[-0.02em] text-ink">
-                    <span className="link-draw">{newer.title}</span>
+                  <p className="mt-2 line-clamp-2 font-display text-[1.1875rem] font-semibold leading-snug text-ink transition-colors group-hover:text-pine">
+                    {newer.title}
                   </p>
                 </Link>
               )}
-            </Reveal>
+            </nav>
           </div>
         )}
 
         {related.length > 0 && (
-          <section className="no-print mt-16 bg-mist py-14 sm:py-20 md:mt-24" aria-labelledby="keep-reading">
-            <div className="shell">
-              <div className="flex items-end justify-between gap-4">
-                <h2 id="keep-reading" className="display text-[clamp(1.75rem,3vw,2.5rem)] text-ink">
-                  Keep reading
-                </h2>
-                <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-[0.95rem] font-semibold text-pine">
-                  All stories <ArrowRight className="size-4" />
-                </Link>
-              </div>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {related.map((a, i) => (
-                  <Reveal key={a.id} index={i}>
-                    <ArticleCard article={a} showExcerpt={false} />
-                  </Reveal>
-                ))}
-              </div>
+          <section className="no-print shell pb-6 pt-16 md:pt-20" aria-labelledby="keep-reading">
+            <div className="flex items-end justify-between gap-4 border-t-2 border-ink pt-3">
+              <h2 id="keep-reading" className="font-display text-[1.5rem] font-semibold leading-tight text-ink">
+                Keep reading
+              </h2>
+              <Link to="/" className="inline-flex items-center gap-1 pb-1 text-[0.875rem] font-semibold text-pine underline-offset-4 hover:underline">
+                All stories <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-x-7 sm:gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((a) => (
+                <ArticleCard key={a.id} article={a} />
+              ))}
             </div>
           </section>
         )}
