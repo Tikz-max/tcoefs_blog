@@ -1,4 +1,4 @@
-const base = { width: 17, height: 17, viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true };
+const base = { width: 17, height: 17, viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true, focusable: "false" };
 
 export const XIcon = () => (
   <svg {...base}>

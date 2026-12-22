@@ -1,13 +1,14 @@
 import { responsive } from "../lib/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Copy, Link2, Mail, Printer, Quote, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Link2, Mail, Quote } from "lucide-react";
 import SiteHeader from "../components/site/SiteHeader";
 import SiteFooter from "../components/site/SiteFooter";
 import { ArticleCard } from "../components/site/ArticleCard";
 import {
   ArticleBody,
   ArticleCover,
+  ArticleFacts,
   ArticleHeader,
 } from "../components/site/ArticleDocument";
 import {
@@ -84,55 +85,47 @@ const ReadingProgress = ({ targetRef }) => {
   );
 };
 
-const ShareBar = ({ article, vertical = false }) => {
+/**
+ * Share links in each network's own colours, as people recognise them.
+ * Email and copy-link stay neutral.
+ */
+const ShareLinks = ({ article, label = "Share this story" }) => {
   const links = shareLinks(article);
   const [copied, copy] = useCopy();
   const item =
-    "grid size-11 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition-colors hover:border-forest hover:bg-forest hover:text-lime";
+    "grid size-9 place-items-center rounded-[6px] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-mist focus-visible:bg-mist motion-reduce:transform-none [&_svg]:size-5";
   const open = { target: "_blank", rel: "noopener noreferrer" };
 
   return (
-    <div
-      className={`no-print flex ${vertical ? "flex-col" : "flex-wrap"} items-center gap-2`}
-      role="group"
-      aria-label="Share this story"
-    >
-      <a href={links.x} {...open} className={item} aria-label="Share on X" title="Share on X">
-        <XIcon />
-      </a>
-      <a href={links.linkedin} {...open} className={item} aria-label="Share on LinkedIn" title="Share on LinkedIn">
-        <LinkedInIcon />
-      </a>
-      <a href={links.facebook} {...open} className={item} aria-label="Share on Facebook" title="Share on Facebook">
-        <FacebookIcon />
-      </a>
-      <a href={links.whatsapp} {...open} className={item} aria-label="Share on WhatsApp" title="Share on WhatsApp">
-        <WhatsAppIcon />
-      </a>
-      <a href={links.email} className={item} aria-label="Share by email" title="Share by email">
-        <Mail size={17} />
-      </a>
-      <button
-        onClick={() => copy(articleUrl(article))}
-        className={`${item} ${copied ? "!border-forest !bg-forest !text-lime" : ""}`}
-        aria-label={copied ? "Link copied" : "Copy link"}
-        title={copied ? "Link copied" : "Copy link"}
-      >
-        {copied ? <Check size={17} /> : <Link2 size={17} />}
-      </button>
-      {typeof navigator !== "undefined" && navigator.share && (
+    <div className="no-print">
+      <p className="text-[0.8125rem] text-stone">{label}</p>
+      <div className="-ml-2 mt-1.5 flex flex-wrap items-center gap-0.5" role="group" aria-label={label}>
+        <a href={links.linkedin} {...open} className={`${item} text-[#0a66c2]`} aria-label="Share on LinkedIn" title="LinkedIn">
+          <LinkedInIcon />
+        </a>
+        <a href={links.x} {...open} className={`${item} text-ink`} aria-label="Share on X" title="X">
+          <XIcon />
+        </a>
+        <a href={links.facebook} {...open} className={`${item} text-[#1877f2]`} aria-label="Share on Facebook" title="Facebook">
+          <FacebookIcon />
+        </a>
+        <a href={links.whatsapp} {...open} className={`${item} text-[#25d366]`} aria-label="Share on WhatsApp" title="WhatsApp">
+          <WhatsAppIcon />
+        </a>
+        <a href={links.email} className={`${item} text-stone hover:text-ink`} aria-label="Share by email" title="Email">
+          <Mail />
+        </a>
         <button
-          onClick={() => navigator.share({ title: article.title, url: articleUrl(article) }).catch(() => {})}
-          className={`${item} lg:hidden`}
-          aria-label="Share using your device"
-          title="Share"
+          type="button"
+          onClick={() => copy(articleUrl(article))}
+          className={`${item} ${copied ? "text-pine" : "text-stone hover:text-ink"}`}
+          aria-label={copied ? "Link copied" : "Copy link"}
+          title={copied ? "Link copied" : "Copy link"}
         >
-          <Share2 size={17} />
+          {copied ? <Check /> : <Link2 />}
         </button>
-      )}
-      <button onClick={() => window.print()} className={item} aria-label="Print" title="Print">
-        <Printer size={17} />
-      </button>
+      </div>
+      <p role="status" className="sr-only">{copied ? "Link copied" : ""}</p>
     </div>
   );
 };
@@ -157,9 +150,9 @@ const TableOfContents = ({ headings }) => {
   }, [headings]);
 
   return (
-    <nav aria-label="In this story" className="no-print">
-      <p className="eyebrow text-pine">In this story</p>
-      <ol className="mt-4 border-l border-line">
+    <nav aria-label="On this page" className="no-print">
+      <p className="text-[0.8125rem] text-stone">On this page</p>
+      <ol className="mt-2 border-l border-line">
         {headings.map((h) => (
           <li key={h.id}>
             <a
@@ -185,12 +178,12 @@ const CiteBox = ({ article }) => {
   const text = citation(article);
   const [copied, copy] = useCopy();
   return (
-    <section className="rounded-[20px] bg-mist p-5 md:p-6" aria-label="Cite this story">
+    <section className="rounded-[6px] border border-line p-5 md:p-6" aria-label="Cite this story">
       <div className="flex items-center justify-between gap-4">
-        <p className="flex items-center gap-2 font-display text-[1.125rem] font-bold tracking-[-0.02em] text-ink">
+        <p className="flex items-center gap-2 font-display text-[1.0625rem] font-semibold text-ink">
           <Quote size={16} className="text-pine" /> Cite this story
         </p>
-        <button onClick={() => copy(text)} className="no-print inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-[0.85rem] font-semibold text-ink">
+        <button onClick={() => copy(text)} className="no-print inline-flex min-h-10 items-center gap-1.5 rounded-[6px] border border-line px-3.5 text-[0.85rem] font-semibold text-ink transition-colors hover:bg-mist">
           {copied ? <Check size={15} /> : <Copy size={15} />}
           {copied ? "Copied" : "Copy"}
         </button>
@@ -326,7 +319,8 @@ const ArticleView = () => {
   }
 
   const tags = normaliseTags(article.tags);
-  const showToc = prepared.headings.length >= 2;
+  // A contents list only helps on longer stories.
+  const showToc = prepared.headings.length >= 3;
   const gallery = Array.isArray(article.images) ? article.images.slice(1) : [];
 
   return (
@@ -335,27 +329,30 @@ const ArticleView = () => {
       <SiteHeader />
 
       <main id="main" tabIndex={-1} className="reader focus:outline-none">
-        <article className="shell grid gap-x-10 pt-8 md:pt-12 lg:grid-cols-[2.75rem_minmax(0,68ch)_minmax(0,1fr)] xl:gap-x-14">
-          <div className="lg:col-span-2 lg:col-start-2">
-            <ArticleHeader article={article} />
-            <div className="mt-5 lg:hidden">
-              <ShareBar article={article} />
-            </div>
+        <ArticleHeader article={article} overlap={!!article.card_image_url} />
+
+        {article.card_image_url && (
+          <div className="shell relative -mt-[clamp(5.5rem,11vw,8.5rem)]">
+            <ArticleCover article={article} />
           </div>
+        )}
 
-          {article.card_image_url && (
-            <div className="mt-8 lg:col-span-3 lg:mt-12">
-              <ArticleCover article={article} />
-            </div>
-          )}
-
-          <aside className="hidden lg:col-start-1 lg:row-start-3 lg:block">
-            <div className="sticky top-28 pt-12">
-              <ShareBar article={article} vertical />
+        <article className="shell grid gap-x-[clamp(3rem,6vw,6rem)] pt-10 md:pt-14 lg:grid-cols-[15rem_minmax(0,46rem)]">
+          <aside className="border-y border-line py-6 lg:border-0 lg:py-0">
+            <div className="lg:sticky lg:top-28 lg:space-y-8">
+              <ArticleFacts article={article} />
+              <div className="mt-6 lg:mt-0 lg:border-t lg:border-line lg:pt-7">
+                <ShareLinks article={article} />
+              </div>
+              {showToc && (
+                <div className="hidden max-h-[calc(100vh-24rem)] overflow-y-auto border-t border-line pt-7 lg:block">
+                  <TableOfContents headings={prepared.headings} />
+                </div>
+              )}
             </div>
           </aside>
 
-          <div ref={bodyRef} onClick={onBodyClick} className="min-w-0 pt-9 lg:col-start-2 lg:row-start-3 lg:pt-12">
+          <div ref={bodyRef} onClick={onBodyClick} className="min-w-0 pt-9 lg:pt-0">
             <ArticleBody html={prepared.html} fallback={article.excerpt} />
 
             {gallery.length > 0 && (
@@ -374,7 +371,7 @@ const ArticleView = () => {
                     alt={`${article.title}, image ${i + 2}`}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[4/3] w-full rounded-[16px] bg-mist object-cover"
+                    className="aspect-[4/3] w-full rounded-[6px] bg-mist object-cover"
                   />
                 ))}
               </div>
@@ -382,12 +379,12 @@ const ArticleView = () => {
 
             {tags.length > 0 && (
               <div className="mt-12 flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-[0.95rem] font-semibold text-ink">Tags</span>
+                <span className="mr-1 text-[0.9rem] text-stone">Tags</span>
                 {tags.map((t) => (
                   <Link
                     key={t}
                     to={`/?tag=${encodeURIComponent(t)}`}
-                    className="inline-flex min-h-11 items-center rounded-full bg-mist px-4 text-[0.875rem] font-medium text-ink transition-colors hover:bg-lime hover:text-[#0c1f16]"
+                    className="inline-flex min-h-9 items-center rounded-[6px] border border-line px-3 text-[0.875rem] font-medium text-ink transition-colors hover:border-pine hover:text-pine"
                   >
                     {t}
                   </Link>
@@ -395,14 +392,12 @@ const ArticleView = () => {
               </div>
             )}
 
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+            <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6">
               <div className="no-print flex items-center gap-3">
                 <LikeButton postId={article.id} />
                 <span className="text-[0.875rem] text-stone">Found this useful?</span>
               </div>
-              <div className="lg:hidden">
-                <ShareBar article={article} />
-              </div>
+              <ShareLinks article={article} label="Share this story" />
             </div>
 
             <div className="mt-8">
@@ -413,14 +408,6 @@ const ArticleView = () => {
               <CommentSection postId={article.id} />
             </div>
           </div>
-
-          <aside className="hidden lg:col-start-3 lg:row-start-3 lg:block">
-            {showToc && (
-              <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pt-12">
-                <TableOfContents headings={prepared.headings} />
-              </div>
-            )}
-          </aside>
         </article>
 
         {(newer || older) && (

@@ -29,6 +29,7 @@ import { useToast } from "./Toast";
 import {
   ArticleBody,
   ArticleCover,
+  ArticleFacts,
   ArticleHeader,
 } from "../site/ArticleDocument";
 
@@ -134,13 +135,18 @@ const PreviewModal = ({ form, onClose }) => {
         </button>
       </div>
       <div className="flex-1 overflow-y-auto">
-        <div className="container-page py-10">
-          <div className="mx-auto max-w-[720px]">
-            <ArticleHeader article={preview} linked={false} />
-            <div className="mt-8">
+        <div className="bg-paper pb-16">
+          <ArticleHeader article={preview} linked={false} overlap={!!preview.card_image_url} />
+          {preview.card_image_url && (
+            <div className="shell relative -mt-[clamp(5.5rem,11vw,8.5rem)]">
               <ArticleCover article={preview} />
             </div>
-            <div className="pt-10">
+          )}
+          <div className="shell grid gap-x-[clamp(3rem,6vw,6rem)] pt-10 md:pt-14 lg:grid-cols-[15rem_minmax(0,46rem)]">
+            <div className="border-y border-line py-6 lg:border-0 lg:py-0">
+              <ArticleFacts article={preview} linked={false} />
+            </div>
+            <div className="min-w-0 pt-9 lg:pt-0">
               <ArticleBody html={prepared.html} fallback="No body text yet." />
             </div>
           </div>
